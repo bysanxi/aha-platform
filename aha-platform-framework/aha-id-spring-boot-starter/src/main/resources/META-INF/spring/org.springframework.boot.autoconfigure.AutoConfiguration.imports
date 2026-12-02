@@ -1,0 +1,2 @@
+com.kitaha.framework.id.configuration.IdAutoConfiguration
+com.kitaha.framework.id.configuration.MybatisIdAutoConfiguration

@@ -2,16 +2,17 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>cool.et</groupId>
-    <artifactId>et-platform</artifactId>
+    <groupId>com.kitaha</groupId>
+    <artifactId>aha-platform</artifactId>
     <version>4.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
+    <name>Aha Platform</name>
     <modules>
-        <module>et-platform-dependencies</module>
-        <module>et-platform-framework</module>
-        <module>et-platform-iam-common</module>
-        <module>et-platform-feign</module>
-        <module>et-platform-iam</module>
-        <module>et-platform-gateway</module>
+        <module>aha-platform-dependencies</module>
+        <module>aha-platform-framework</module>
+        <module>aha-platform-iam-common</module>
+        <module>aha-platform-feign</module>
+        <module>aha-platform-iam</module>
+        <module>aha-platform-gateway</module>
     </modules>
 </project>

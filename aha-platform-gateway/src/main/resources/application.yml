@@ -1,0 +1,27 @@
+server:
+  port: 15000
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: aha-platform-gateway
+  config:
+    import:
+      - classpath:cloud-default.yaml
+      - classpath:redis.properties
+      - classpath:aha-platform-gateway.properties
+      - optional:nacos:${spring.application.name}.properties
+      - optional:nacos:redis.properties
+      - optional:nacos:cloud-default.yaml
+      - optional:classpath:aha-platform-gateway-swagger.yaml
+      - optional:classpath:aha-platform-gateway-route.yaml
+      - optional:nacos:aha-platform-gateway-route.yaml
+  cloud:
+    nacos:
+      server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+      discovery:
+        server-addr: ${spring.cloud.nacos.server-addr}
+        namespace: ${NACOS_NAMESPACE:aha-platform}
+      config:
+        server-addr: ${spring.cloud.nacos.server-addr}
+        namespace: ${NACOS_NAMESPACE:aha-platform}

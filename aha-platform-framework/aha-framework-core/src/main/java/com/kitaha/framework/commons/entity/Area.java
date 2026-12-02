@@ -1,0 +1,73 @@
+package com.kitaha.framework.commons.entity;
+
+import com.google.common.collect.Lists;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 国家区域地址对象-树形结构
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Area implements java.io.Serializable {
+    
+    private Integer id;
+    /**
+     * 名称
+     */
+    private String name;
+    
+    /**
+     * 父ID
+     */
+    private Integer parentId;
+    
+    /**
+     * 经度
+     */
+    private BigDecimal longitude;
+    /**
+     * 纬度
+     */
+    private BigDecimal latitude;
+    
+    private List<Area> children;
+    
+    /**
+     * 初始化子类
+     */
+    public void initChildren() {
+        if (getChildren() == null) {
+            this.setChildren(Lists.newArrayList());
+        }
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Area area = (Area) o;
+        return id.equals(area.id)
+                && name.equals(area.name)
+                && parentId.equals(area.parentId)
+                && Objects.equals(longitude, area.longitude)
+                && Objects.equals(latitude, area.latitude);
+    }
+    
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, parentId, longitude, latitude);
+    }
+}

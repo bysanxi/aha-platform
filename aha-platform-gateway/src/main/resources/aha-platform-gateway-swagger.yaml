@@ -1,0 +1,10 @@
+knife4j:
+  gateway:
+    enabled: true
+    strategy: manual
+    routes:
+      - name: Aha Platform IAM
+        url: /iam/v3/api-docs?group=default
+        context-path: /iam
+        service-name: aha-platform-iam
+        order: 2

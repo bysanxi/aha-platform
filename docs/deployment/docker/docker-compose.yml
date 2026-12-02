@@ -13,8 +13,8 @@ services:
     hostname: mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: ${ET_DB_PASSWORD:-123456}
-      MYSQL_DATABASE: et_platform
+      MYSQL_ROOT_PASSWORD: ${AHA_DB_PASSWORD:-123456}
+      MYSQL_DATABASE: aha_platform
       MYSQL_ROOT_HOST: '%'
       TZ: Asia/Shanghai
     command:
@@ -29,12 +29,12 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ../mysql/et-platform.sql:/docker-entrypoint-initdb.d/01-et-platform.sql:ro
+      - ../mysql/aha-platform.sql:/docker-entrypoint-initdb.d/01-aha-platform.sql:ro
       - mysql_conf:/etc/mysql/conf.d
     networks:
       - et
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${ET_DB_PASSWORD:-123456}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${AHA_DB_PASSWORD:-123456}"]
       interval: 10s
       timeout: 5s
       retries: 5

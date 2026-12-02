@@ -1,0 +1,10 @@
+com.kitaha.framework.boot.base.GlobalExceptionHandler
+com.kitaha.framework.boot.base.configuration.DefaultWebMvcConfiguration
+com.kitaha.framework.boot.log.configuration.AccessLogAutoConfiguration
+com.kitaha.framework.boot.remote.configuration.RemoteAutoConfiguration
+com.kitaha.framework.boot.response.GlobalResponseBodyAdvice
+com.kitaha.framework.boot.security.AuthenticationContextConfiguration
+com.kitaha.framework.boot.async.AsyncConfiguration
+com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceAutoConfiguration
+com.kitaha.framework.boot.response.GlobalJsonDeserializer
+com.kitaha.framework.boot.remote.configuration.RemoteAloneRedisAutoConfiguration

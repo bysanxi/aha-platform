@@ -1,0 +1,3 @@
+com.kitaha.framework.redis.plus.RedisPlusAutoConfiguration
+com.kitaha.framework.redis.plus.cache.RedisCacheAutoConfiguration
+com.kitaha.framework.redis.plus.listener.RedisListenerAutoConfiguration

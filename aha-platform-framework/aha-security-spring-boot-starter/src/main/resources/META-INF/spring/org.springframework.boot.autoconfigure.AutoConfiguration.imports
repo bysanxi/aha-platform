@@ -1,0 +1,5 @@
+com.kitaha.framework.security.configuration.OAuth2AutoConfiguration
+com.kitaha.framework.security.configuration.OAuth2ExceptionHandler
+com.kitaha.framework.security.configuration.StpInterfaceRedisImpl
+com.kitaha.framework.security.configuration.feign.AutoSaSameConfiguration
+

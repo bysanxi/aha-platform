@@ -10,7 +10,7 @@ export default defineConfig(async () => ({
         '/api': {
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, ''),
-          target: env.ET_GATEWAY_URL || 'http://localhost:15000',
+          target: env.AHA_GATEWAY_URL || 'http://localhost:15000',
         },
       },
     },

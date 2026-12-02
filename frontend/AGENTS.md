@@ -5,17 +5,17 @@
 它综合了：
 
 - 当前仓库的 Vben 5 / Vue 3 / pnpm monorepo 约定。
-- 本项目后端 `et-platform` 的 agent 规则风格。
+- 本项目后端 `aha-platform` 的 agent 规则风格。
 - `multica-ai/andrej-karpathy-skills` 中的 Karpathy 风格 coding-agent 规则：先澄清再实现、保持简单、只改必要范围、用真实验证证明结果。
 
 ## 项目概览
 
-ET Platform 前端使用 Vue 3、Vite、TypeScript、Vben Admin 5、Ant Design Vue、Pinia、Vue Router、Vue I18n、FastCrud、Turbo 和 pnpm workspace 的前端 monorepo。
+Aha Platform 前端使用 Vue 3、Vite、TypeScript、Vben Admin 5、Ant Design Vue、Pinia、Vue Router、Vue I18n、FastCrud、Turbo 和 pnpm workspace。
 
 核心目录：
 
-- `apps/web-antd`：当前主要应用，ET 业务页面、API、路由、i18n、Vite 配置都在这里。
-- `apps/web-antd/src/views/et`：业务页面，包含 platform、system、workflow、WMS、TMS、AI/RAG、develop 等模块。
+- `apps/web-antd`：主应用，包含业务页面、API、路由、i18n 和 Vite 配置。
+- `apps/web-antd/src/views/et`：业务页面，包含 `platform`、`system` 和 `develop`。
 - `apps/web-antd/src/api`：全局 API、请求客户端、认证接口和公共 helper。
 - `apps/web-antd/src/router`：路由、动态菜单、权限守卫。
 - `apps/web-antd/src/plugin/fast-crud`：FastCrud 全局配置、权限按钮和表格公共行为。
@@ -42,7 +42,7 @@ ET Platform 前端使用 Vue 3、Vite、TypeScript、Vben Admin 5、Ant Design V
 
 ## 品牌与版权保护
 
-- 不要移除、替换或弱化 `ET Platform`、`battcn`、`Vben`、模块名、包名、README 作者/文档/演示/交流群链接，除非用户明确要求。
+- 不要移除、替换或弱化 `Aha Platform`、`battcn`、`Vben`、模块名、包名、README 作者/文档/演示/交流群链接，除非用户明确要求。
 - 保留 MIT license、Vben upstream 信息和现有作者信息。不要把项目对外标识改成通用模板名。
 - README、路由标题、菜单文案和业务页面当前以中文为主。不要批量改成英文。
 
@@ -52,7 +52,7 @@ ET Platform 前端使用 Vue 3、Vite、TypeScript、Vben Admin 5、Ant Design V
 
 - L0：文档、注释、单页面小修、单 API 类型修正。读取相关文件，局部修改，运行聚焦检查。
 - L1：新增/修改业务页面、API、FastCrud 配置、路由、权限、i18n 或共享组件。收集相似实现，简短规划，小步编辑，验证目标应用。
-- L2：跨 package 工程配置、请求拦截器、权限守卫、构建配置、主题布局、认证或大范围页面迁移。必要时记录关键决策和验证细节。
+- L2：跨 package 工程配置、请求拦截器、权限守卫、构建配置、主题布局、认证或大范围页面调整。必要时记录关键决策和验证细节。
 
 ## 常用命令
 
@@ -137,7 +137,7 @@ git diff --no-index --check /dev/null CLAUDE.md
 
 ## FastCrud 与业务页面
 
-- ET 业务列表页大量使用 FastCrud。新增或修改 CRUD 页面前，先读同模块相似的 `index.vue`、`crud.ts`/`crud.tsx`、`api.ts`。
+- 业务列表页大量使用 FastCrud。新增或修改 CRUD 页面前，先读同模块相似的 `index.vue`、`crud.ts`/`crud.tsx`、`api.ts`。
 - `pageRequest`、`addRequest`、`editRequest`、`delRequest` 的参数形状要与后端接口一致，不要为了页面方便改坏契约。
 - 表格列宽、固定列、搜索项、表单校验、字典、弹窗/抽屉布局要遵循已有页面密度和交互习惯。
 - 字典优先复用 FastCrud `dict`、现有 `useDict`、table-select helper 或后端字典接口，不要散落重复静态枚举。
@@ -147,7 +147,7 @@ git diff --no-index --check /dev/null CLAUDE.md
 ## 国际化与文案
 
 - 全局路由、布局和通用文案优先使用 `$t` 与 `apps/web-antd/src/locales`。
-- 当前 ET 业务 CRUD 配置大量使用中文标题和校验提示。修改时保持同模块一致；不要在一次任务里强行全量 i18n 化。
+- 当前业务 CRUD 配置大量使用中文标题和校验提示。修改时保持同模块一致；不要在一次任务里强行全量 i18n 化。
 - 如果新增通用菜单、布局或核心页面文案，应同步 `zh-CN` 和 `en-US`，并检查 key 命名是否与现有结构一致。
 - 不要把后端返回的业务错误翻译成另一套前端硬编码文案，除非产品明确要求。
 
