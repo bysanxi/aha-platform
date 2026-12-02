@@ -22,7 +22,7 @@ Aha Platform (`aha-platform`) is a shared multi-tenant Java backend and administ
 
 ## Development and deployment
 
-The project uses JDK 21, Maven, Spring Boot 4.0.3, and Spring Cloud 2025.1.0. Docker Compose starts MySQL, Redis, and Nacos for local development.
+The project uses JDK 21, Maven, Spring Boot 4.0.3, and Spring Cloud 2025.1.3. Docker Compose starts MySQL, Redis, and Nacos for local development.
 
 The following guides are in Chinese.
 

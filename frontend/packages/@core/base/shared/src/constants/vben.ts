@@ -1,7 +1,7 @@
 /**
  * @zh_CN GITHUB 仓库地址
  */
-export const VBEN_GITHUB_URL = 'https://github.com/bysanxi/et-platform';
+export const VBEN_GITHUB_URL = 'https://github.com/bysanxi/aha-platform';
 
 /**
  * @zh_CN 文档地址

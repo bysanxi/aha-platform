@@ -22,7 +22,7 @@ Aha Platform（`aha-platform`）是多租户 Java 后端及管理台，提供统
 
 ## 开发与部署
 
-项目使用 JDK 21、Maven、Spring Boot 4.0.3 和 Spring Cloud 2025.1.0。本地开发环境通过 Docker Compose 启动 MySQL、Redis 和 Nacos。
+项目使用 JDK 21、Maven、Spring Boot 4.0.3 和 Spring Cloud 2025.1.3。本地开发环境通过 Docker Compose 启动 MySQL、Redis 和 Nacos。
 
 - [项目概览](docs/design/project-overview.md)
 - [IAM 接口与使用说明](aha-platform-iam/README.md)

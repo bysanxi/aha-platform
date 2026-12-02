@@ -44,7 +44,7 @@ function defineApplicationConfig(userConfigPromise?: DefineApplicationOptions) {
       nitroMockOptions: {},
       print: !isBuild,
       printInfoMap: {
-        'Aha Platform Docs': 'https://github.com/bysanxi/et-platform#readme',
+        'Aha Platform Docs': 'https://github.com/bysanxi/aha-platform#readme',
       },
       pwa: true,
       pwaOptions: getDefaultPwaOptions(appTitle),

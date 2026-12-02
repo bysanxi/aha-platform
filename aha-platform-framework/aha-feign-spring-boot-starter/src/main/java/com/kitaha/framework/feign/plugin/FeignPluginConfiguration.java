@@ -14,6 +14,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.http.converter.autoconfigure.ClientHttpMessageConvertersCustomizer;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.loadbalancer.*;
 import org.springframework.cloud.loadbalancer.support.LoadBalancerClientFactory;
@@ -26,7 +27,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -87,10 +87,11 @@ public class FeignPluginConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public FeignHttpMessageConverters feignHttpMessageConverters(ObjectProvider<HttpMessageConverter<?>> converters,
-                                                                 ObjectProvider<HttpMessageConverterCustomizer> customizers) {
+    public FeignHttpMessageConverters feignHttpMessageConverters(
+            ObjectProvider<ClientHttpMessageConvertersCustomizer> customizers,
+            ObjectProvider<HttpMessageConverterCustomizer> cloudCustomizers) {
         // The platform decoder lives in the parent context, outside the named Feign client contexts.
-        return new FeignHttpMessageConverters(converters, customizers);
+        return new FeignHttpMessageConverters(customizers, cloudCustomizers);
     }
 
     @Bean
