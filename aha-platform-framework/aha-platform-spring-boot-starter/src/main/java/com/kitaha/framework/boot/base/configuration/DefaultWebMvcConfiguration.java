@@ -11,6 +11,7 @@ import com.kitaha.framework.commons.JacksonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -33,6 +34,12 @@ import java.util.TimeZone;
 @Slf4j
 @Configuration
 public class DefaultWebMvcConfiguration implements WebMvcConfigurer {
+
+    /** Preserve decimal values in untyped HTTP JSON objects used by MVC and Feign. */
+    @Bean
+    public JsonMapperBuilderCustomizer httpJsonDecimalPrecision() {
+        return builder -> builder.enable(tools.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+    }
 
     @Value("${spring.jackson.date-format:yyyy-MM-dd HH:mm:ss}")
     private String pattern;
