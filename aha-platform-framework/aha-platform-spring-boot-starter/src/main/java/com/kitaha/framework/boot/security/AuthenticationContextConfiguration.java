@@ -6,6 +6,7 @@ import com.kitaha.framework.commons.security.AuthenticationContext;
 import com.kitaha.framework.commons.security.DataPermission;
 import com.kitaha.framework.commons.threadlocal.ThreadLocalHolder;
 import com.kitaha.framework.security.configuration.SecurityExtProperties;
+import com.kitaha.framework.security.configuration.ManagedDeviceAccess;
 import com.kitaha.framework.security.domain.UserInfoDetails;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +54,7 @@ public class AuthenticationContextConfiguration {
                     if (!StpUtil.isLogin()) {
                         return null;
                     }
+                    ManagedDeviceAccess.checkCurrent(properties);
                     var tokenInfo = StpUtil.getTokenSession().get(properties.getServer().getTokenInfoKey());
                     if (tokenInfo == null) {
                         return null;

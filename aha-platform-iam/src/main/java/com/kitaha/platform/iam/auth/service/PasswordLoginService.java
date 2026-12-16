@@ -30,24 +30,35 @@ public class PasswordLoginService {
         if (!LOGIN_TYPE.equalsIgnoreCase(req.getLoginType())) {
             throw CheckedException.badRequest("不支持的登录类型");
         }
-        validateClient(req);
+        String registeredId = validateClient(req);
         Tenant tenant = sessions.requireEnabledTenant(req.getTenantCode());
         User user = TenantHelper.executeWithTenantDb(tenant.getCode(),
                 () -> userMapper.selectUserByTenantId(req.getUsername(), tenant.getId()));
         if (user == null || !PasswordEncoderHelper.matches(req.getPassword(), user.getPassword())) {
             throw CheckedException.badRequest("用户名或密码错误");
         }
-        return sessions.login(tenant, user, req.getClientId(), LOGIN_TYPE);
+        return sessions.login(tenant, user, registeredId, LOGIN_TYPE, req.getWebLogin());
     }
 
-    private void validateClient(LoginReq req) {
+    private String validateClient(LoginReq req) {
         RegisteredClient client = clientMapper.selectOne(Wraps.<RegisteredClient>lbQ()
                 .eq(RegisteredClient::getClientId, req.getClientId()));
-        if (client == null || !client.allowsGrant(LOGIN_TYPE) || !Boolean.TRUE.equals(client.getStatus())
-                || req.getClientSecret() == null || !req.getClientSecret().equals(client.getClientSecret())) {
+        validateRegistration(client, req.getClientSecret(), Instant.now());
+        return client.getClientId();
+    }
+
+    static void validateRegistration(RegisteredClient client, String secret, Instant now) {
+        if (client == null || !client.allowsGrant(LOGIN_TYPE) || !Boolean.TRUE.equals(client.getStatus())) {
             throw CheckedException.badRequest("无效的登录客户端");
         }
-        Instant now = Instant.now();
+        // Only a dedicated password-only registration may omit client authentication.
+        if ("none".equals(client.getClientAuthenticationMethods())) {
+            if (!LOGIN_TYPE.equals(client.getGrantTypes()) || client.getClientSecret() != null || secret != null) {
+                throw CheckedException.badRequest("无效的登录客户端");
+            }
+        } else if (secret == null || secret.isBlank() || !secret.equals(client.getClientSecret())) {
+            throw CheckedException.badRequest("无效的登录客户端");
+        }
         if (client.getClientIdIssuedAt() != null && client.getClientIdIssuedAt().isAfter(now)) {
             throw CheckedException.badRequest("客户端密钥未生效");
         }

@@ -5,7 +5,7 @@
 ## Maven 模块
 
 - 模块目录名与 POM 的 `artifactId` 相同。名称以 `aha-` 开头，使用小写英文和连字符，例如 `aha-platform-gateway`。
-- 平台级模块采用 `aha-platform-<职责>`，如 `aha-platform-dependencies`、`aha-platform-framework`、`aha-platform-feign`、`aha-platform-iam` 和 `aha-platform-gateway`。平台服务的 Feign 客户端模块采用 `aha-platform-<服务>-api`，例如 `aha-platform-feign/aha-platform-iam-api`。IAM 服务端和客户端共享的 Java 业务接口及数据类型放在根目录的 `aha-platform-iam-common`，按职责使用 `com.kitaha.platform.iam.contract.account`、`com.kitaha.platform.iam.contract.oauth` 等包。HTTP 路径、方法和参数绑定由 IAM Controller 和 Feign 客户端分别声明。
+- 平台级模块采用 `aha-platform-<职责>`，如 `aha-platform-dependencies`、`aha-platform-framework`、`aha-platform-feign`、`aha-platform-iam` 和 `aha-platform-gateway`。平台服务的 Feign 客户端模块采用 `aha-platform-<服务>-api`，例如 `aha-platform-feign/aha-platform-iam-api`。IAM 服务端和客户端共享的 Java 业务接口及数据类型放在根目录的 `aha-platform-iam-common`，按职责使用 `com.kitaha.platform.iam.contract.account`、`com.kitaha.platform.iam.contract.oauth` 等包。共享接口的映射、参数绑定和实现分工见[内部服务 API 与 Feign 接口开发规范](aha-platform-internal-api.md)。
 - 自有 Maven 项目统一使用 `com.kitaha` 作为 `groupId`，包括根项目、框架组件和 Feign 聚合 POM。
 
 ## 框架子模块

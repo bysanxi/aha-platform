@@ -1,6 +1,8 @@
 package com.kitaha.framework.security.configuration;
 
-import com.google.common.collect.Lists;
+import cn.dev33.satoken.stp.StpUtil;
+import org.springframework.context.EnvironmentAware;
+import org.springframework.core.env.Environment;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -14,7 +16,7 @@ import static com.kitaha.framework.security.configuration.SecurityExtProperties.
  */
 @Data
 @ConfigurationProperties(prefix = PLUGIN_PREFIX)
-public class SecurityExtProperties {
+public class SecurityExtProperties implements EnvironmentAware {
 
     public static final String PLUGIN_PREFIX = "extend.security";
 
@@ -40,6 +42,14 @@ public class SecurityExtProperties {
      */
     private Server server = new Server();
 
+    /** All services sharing IAM must use the same namespace, regardless of their own application name. */
+    @Override
+    public void setEnvironment(Environment environment) {
+        String namespace = environment.getProperty("spring.cloud.nacos.discovery.namespace",
+                environment.getProperty("spring.cloud.nacos.config.namespace", "public"));
+        server.setDeviceSessionScope(ManagedDeviceAccess.scope(namespace, StpUtil.getLoginType()));
+    }
+
     /**
      * 客户端配置
      */
@@ -56,6 +66,8 @@ public class SecurityExtProperties {
          */
         private String tokenInfoKey = "tokenInfo";
 
+        /** Derived before configuration binding. An explicit deployment-wide override takes precedence. */
+        private String deviceSessionScope;
     }
 
     @Data
@@ -75,7 +87,7 @@ public class SecurityExtProperties {
         /**
          * 白名单
          */
-        private List<String> whiteLists = Lists.newArrayList();
+        private List<String> whiteLists = new ArrayList<>();
 
     }
 

@@ -19,7 +19,6 @@ import java.util.Base64;
 import java.util.UUID;
 
 import static com.kitaha.platform.iam.contract.oauth.OAuthClientApi.*;
-import static com.kitaha.platform.iam.feign.OAuthClientFeign.PATH;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Run against a freshly initialized isolated stack; Feign resolves the running IAM through Nacos. */

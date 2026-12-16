@@ -23,7 +23,8 @@ public class OAuth2ExceptionHandler {
 
     @ExceptionHandler(NotLoginException.class)
     public ResponseEntity<Result<?>> handlerException(NotLoginException e) {
-        log.error("no-login => http request uri => {},message => {}", SaHolder.getRequest().getUrl(), e.getLocalizedMessage());
+        // Sa-Token can include the rejected bearer credential in the exception message.
+        log.warn("Login rejected, reason type={}", e.getType());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Result.fail(HttpStatus.UNAUTHORIZED.value(), "登录会话失效,请重新登录"));
     }
 
@@ -31,7 +32,7 @@ public class OAuth2ExceptionHandler {
     public ResponseEntity<Result<?>> handlerException(SaTokenException e) {
         SaTokenContext context = SaHolder.getContext();
         if (context != null && context.isValid()) {
-            log.error("sa-token => http request uri => {},message => {}", context.getRequest().getUrl(), e.getLocalizedMessage());
+            log.warn("Authorization rejected, code={}", e.getCode());
         }
         String message = e instanceof SameTokenInvalidException ? "无效的 Same-Token" : e.getMessage();
         return ResponseEntity.ok(Result.fail(HttpStatus.FORBIDDEN.value(), message));

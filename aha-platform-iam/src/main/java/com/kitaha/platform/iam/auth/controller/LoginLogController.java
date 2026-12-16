@@ -2,6 +2,8 @@ package com.kitaha.platform.iam.auth.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.kitaha.framework.commons.exception.CheckedException;
+import com.kitaha.framework.commons.security.AuthenticationContext;
 import com.kitaha.framework.db.mybatisplus.datascope.core.DataScope;
 import com.kitaha.framework.db.mybatisplus.wrap.Wraps;
 import com.kitaha.platform.iam.auth.domain.entity.LoginLog;
@@ -28,15 +30,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class LoginLogController {
     
     private final LoginLogService loginLogService;
+    private final AuthenticationContext context;
     
     @GetMapping
     @Operation(summary = "查询日志 - [DONE] - [Levin]", description = "查询日志 - [DONE] - [Levin]")
     @SaCheckPermission(value = {"monitor:log:login"})
     public Page<LoginLog> pageList(LoginLogPageReq req) {
+        Long tenantId = context.tenantId();
+        if (tenantId == null) {
+            throw CheckedException.forbidden();
+        }
         return DataScope.run(() -> loginLogService.page(req.buildPage(), Wraps.<LoginLog>lbQ()
-                .like(LoginLog::getCreateBy, req.getNickname())
+                .eq(LoginLog::getTenantId, tenantId)
+                .like(LoginLog::getCreateName, req.getNickname())
                 .like(LoginLog::getPrincipal, req.getPrincipal())
-                .eq(LoginLog::getPlatform, req.getPlatform())));
+                .eq(LoginLog::getPlatform, req.getPlatform())
+                .orderByDesc(LoginLog::getCreateTime, LoginLog::getId)));
     }
     
 }

@@ -8,7 +8,9 @@ import com.kitaha.framework.db.mybatisplus.ext.SuperServiceImpl;
 import com.kitaha.framework.db.mybatisplus.wrap.Wraps;
 import com.kitaha.platform.iam.system.domain.dto.req.OrgSaveReq;
 import com.kitaha.platform.iam.system.domain.entity.Org;
+import com.kitaha.platform.iam.system.domain.entity.User;
 import com.kitaha.platform.iam.system.repository.OrgMapper;
+import com.kitaha.platform.iam.system.repository.UserMapper;
 import com.kitaha.platform.iam.system.service.OrgService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,12 +27,20 @@ import static java.util.stream.Collectors.toList;
 @Service
 @RequiredArgsConstructor
 public class OrgServiceImpl extends SuperServiceImpl<OrgMapper, Org> implements OrgService {
+    private final UserMapper userMapper;
     
     @Override
     public void remove(Long id) {
+        Org org = Optional.ofNullable(baseMapper.selectById(id)).orElseThrow(() -> CheckedException.notFound("机构不存在"));
+        if (Long.valueOf(0L).equals(org.getParentId())) {
+            throw CheckedException.badRequest("根机构不能删除");
+        }
         final Long count = this.baseMapper.selectCount(Org::getParentId, id);
         if (count != null && count > 0) {
             throw CheckedException.badRequest("当前组织下还存在子节点,请先移除子节点");
+        }
+        if (userMapper.selectCount(User::getOrgId, id) > 0) {
+            throw CheckedException.badRequest("该机构仍有关联用户，请先调整用户所属机构");
         }
         this.baseMapper.deleteById(id);
     }

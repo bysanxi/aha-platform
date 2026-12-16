@@ -13,7 +13,7 @@ Aha Platform (`aha-platform`) is a shared multi-tenant Java backend and administ
 ## Modules
 
 - `aha-platform-iam` provides authentication, tenant administration, and access management.
-- [`aha-platform-iam-common`](aha-platform-iam-common/README.md) defines the Java interfaces and data types for IAM user queries, accounts and OAuth client management.
+- [`aha-platform-iam-common`](aha-platform-iam-common/README.md) defines the shared HTTP contracts and data types for user queries, accounts, OAuth clients and device sessions.
 - `aha-platform-gateway` is the shared entry point and forwards `/iam/**` requests to IAM.
 - `aha-platform-framework` provides shared core, web, MyBatis-Plus, Redis, security, and Feign components.
 - `aha-platform-feign` groups Feign clients and currently contains `aha-platform-iam-api`.
@@ -30,7 +30,10 @@ The following guides are in Chinese.
 - [IAM API and usage](aha-platform-iam/README.md)
 - [Local setup](docs/deployment/local-setup.md)
 - [Frontend setup and build](frontend/README.md)
+- [Admin console design](docs/design/admin-console.md) · [Frontend guidelines](rules/frontend/admin-console.md) · [Delivery and acceptance](docs/design/admin-console-acceptance.md)
 - [Deployment configuration](docs/deployment/configuration.md)
+- [Internal HTTP API and Feign guidelines](rules/general/aha-platform-internal-api.md)
+- [Multi-instance development guidelines](rules/general/aha-platform-multi-instance.md)
 
 ## Origin and licensing
 

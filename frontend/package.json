@@ -1,115 +1,53 @@
 {
-  "name": "vben-admin-monorepo",
-  "version": "5.5.9",
+  "name": "aha-platform-console",
+  "version": "1.0.0",
   "private": true,
-  "keywords": [
-    "monorepo",
-    "turbo",
-    "vben",
-    "vben admin",
-    "vben pro",
-    "vue",
-    "vue admin",
-    "vue vben admin",
-    "vue vben admin pro",
-    "vue3"
-  ],
-  "homepage": "https://github.com/vbenjs/vue-vben-admin",
-  "bugs": "https://github.com/vbenjs/vue-vben-admin/issues",
-  "repository": "vbenjs/vue-vben-admin.git",
-  "license": "MIT",
-  "author": {
-    "name": "vben",
-    "email": "ann.vben@gmail.com",
-    "url": "https://github.com/anncwb"
-  },
   "type": "module",
-  "scripts": {
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build",
-    "build:analyze": "turbo build:analyze",
-    "build:antd": "pnpm run build --filter=@vben/web-antd",
-    "changeset": "pnpm exec changeset",
-    "check": "pnpm run check:circular && pnpm run check:dep && pnpm run check:type && pnpm check:cspell",
-    "check:circular": "vsh check-circular",
-    "check:cspell": "cspell lint **/*.ts **/README.md .changeset/*.md --no-progress",
-    "check:dep": "vsh check-dep",
-    "check:type": "turbo run typecheck",
-    "clean": "node ./scripts/clean.mjs",
-    "commit": "czg",
-    "dev": "turbo-run dev",
-    "dev:antd": "pnpm -F @vben/web-antd run dev",
-    "format": "vsh lint --format",
-    "lint": "vsh lint",
-    "postinstall": "pnpm -r run stub --if-present",
-    "preview": "turbo-run preview",
-    "publint": "vsh publint",
-    "reinstall": "pnpm clean --del-lock && pnpm install",
-    "test:unit": "vitest run --dom",
-    "test:e2e": "turbo run test:e2e",
-    "update:deps": "npx taze -r -w",
-    "version": "pnpm exec changeset version && pnpm install --no-frozen-lockfile",
-    "catalog": "pnpx codemod pnpm/catalog"
-  },
-  "devDependencies": {
-    "@changesets/changelog-github": "catalog:",
-    "@changesets/cli": "catalog:",
-    "@playwright/test": "catalog:",
-    "@types/node": "catalog:",
-    "@vben/commitlint-config": "workspace:*",
-    "@vben/eslint-config": "workspace:*",
-    "@vben/prettier-config": "workspace:*",
-    "@vben/stylelint-config": "workspace:*",
-    "@vben/tailwind-config": "workspace:*",
-    "@vben/tsconfig": "workspace:*",
-    "@vben/turbo-run": "workspace:*",
-    "@vben/vite-config": "workspace:*",
-    "@vben/vsh": "workspace:*",
-    "@vitejs/plugin-vue": "catalog:",
-    "@vitejs/plugin-vue-jsx": "catalog:",
-    "@vue/test-utils": "catalog:",
-    "autoprefixer": "catalog:",
-    "cross-env": "catalog:",
-    "cspell": "catalog:",
-    "happy-dom": "catalog:",
-    "is-ci": "catalog:",
-    "lefthook": "catalog:",
-    "playwright": "catalog:",
-    "rimraf": "catalog:",
-    "tailwindcss": "catalog:",
-    "turbo": "catalog:",
-    "typescript": "catalog:",
-    "unbuild": "catalog:",
-    "vite": "catalog:",
-    "vitest": "catalog:",
-    "vue": "catalog:",
-    "vue-tsc": "catalog:"
-  },
+  "license": "MIT",
   "engines": {
-    "node": ">=20.12.0",
-    "pnpm": ">=10.0.0"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "packageManager": "pnpm@10.22.0",
-  "pnpm": {
-    "peerDependencyRules": {
-      "allowedVersions": {
-        "eslint": "*"
-      }
-    },
-    "overrides": {
-      "@ast-grep/napi": "catalog:",
-      "@ctrl/tinycolor": "catalog:",
-      "clsx": "catalog:",
-      "esbuild": "0.25.3",
-      "jiti": "catalog:",
-      "pinia": "catalog:",
-      "vue": "catalog:"
-    },
-    "neverBuiltDependencies": [
-      "canvas",
-      "node-gyp"
-    ]
+  "scripts": {
+    "dev": "vite --config vite.console.mts --host 127.0.0.1",
+    "build": "pnpm run check && vite build --config vite.console.mts",
+    "preview": "vite preview --config vite.console.mts",
+    "check": "vue-tsc --noEmit -p tsconfig.console.json",
+    "lint": "eslint src vite.console.mts",
+    "test": "vitest run",
+    "dev:console": "pnpm run dev",
+    "check:console": "pnpm run check",
+    "test:console": "pnpm run test",
+    "build:console": "pnpm run build"
   },
   "dependencies": {
-    "vue-json-pretty": "^2.4.0"
+    "json-bigint": "1.0.0",
+    "lucide-vue-next": "0.553.0",
+    "vue": "3.5.24",
+    "vue-i18n": "9.14.4",
+    "vue-router": "4.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@typescript-eslint/eslint-plugin": "8.46.4",
+    "@typescript-eslint/parser": "8.46.4",
+    "@vitejs/plugin-vue": "6.0.1",
+    "@vue/test-utils": "2.4.6",
+    "autoprefixer": "10.4.22",
+    "eslint": "9.39.1",
+    "eslint-plugin-vue": "10.5.1",
+    "happy-dom": "17.6.3",
+    "prettier": "3.6.2",
+    "tailwindcss": "3.4.18",
+    "typescript": "5.9.3",
+    "vite": "7.2.2",
+    "vitest": "3.2.4",
+    "vue-eslint-parser": "10.2.0",
+    "vue-tsc": "3.1.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

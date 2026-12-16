@@ -60,6 +60,27 @@ class OAuthClientTokensTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void repeatedClientGrantsCoexistWithoutCreatingUserLogins(boolean bound) {
+        var client = row(1);
+        when(registry.lookup("integration")).thenReturn(client);
+        if (bound) {
+            client.setUserId(8L);
+            client.setTenantCode("8888");
+            var binding = new UserTenantAuthentication();
+            when(registry.checkBinding(8L, "8888")).thenReturn(binding);
+            when(users.userinfo(binding)).thenReturn(UserInfoDetails.builder().roles(List.of())
+                    .dataPermission(DataPermission.builder().build()).build());
+        }
+        var first = tokens.issue("integration", "secret", "server").accessToken();
+        var second = tokens.issue("integration", "secret", "server").accessToken();
+        assertNotEquals(first, second);
+        assertEquals(client.getUserId(), tokens.identity(first).userId());
+        assertEquals(client.getUserId(), tokens.identity(second).userId());
+        assertTrue(cn.dev33.satoken.stp.StpUtil.getTokenValueListByLoginId(8L).isEmpty());
+    }
+
     @Test
     void sameTokenReadsPermissionsAgainAndFailsClosedWhenBindingIsLost() {
         var row = row(1);

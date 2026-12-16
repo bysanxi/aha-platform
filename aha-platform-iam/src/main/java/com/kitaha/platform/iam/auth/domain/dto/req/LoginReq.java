@@ -1,8 +1,10 @@
 package com.kitaha.platform.iam.auth.domain.dto.req;
 
+import com.kitaha.platform.iam.contract.account.WebLoginProof;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
 @Schema(name = "LoginReq", description = "登录类")
@@ -17,7 +19,8 @@ public class LoginReq {
     private String username;
     
     @NotBlank(message = "密码不能为空")
-    @Schema(description = "密码", example = "123456")
+    @Schema(description = "密码", accessMode = Schema.AccessMode.WRITE_ONLY)
+    @ToString.Exclude
     private String password;
     
     @NotBlank(message = "登录类型不能为空")
@@ -28,7 +31,11 @@ public class LoginReq {
     @Schema(description = "客户端ID", example = "pc-web")
     private String clientId;
     
-    @NotBlank(message = "客户端密钥不能为空")
-    @Schema(description = "客户端密钥", example = "pc-web")
+    @Schema(description = "非公共客户端必填。公共 Web 客户端不传", accessMode = Schema.AccessMode.WRITE_ONLY)
+    @ToString.Exclude
     private String clientSecret;
+
+    @ToString.Exclude
+    @Schema(accessMode = Schema.AccessMode.WRITE_ONLY)
+    private WebLoginProof webLogin;
 }

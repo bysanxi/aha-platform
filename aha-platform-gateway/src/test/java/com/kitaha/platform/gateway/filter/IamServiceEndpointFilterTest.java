@@ -17,11 +17,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class IamServiceEndpointFilterTest {
     @ParameterizedTest
     @CsvSource({
+            "/iam,aha-platform-iam,POST,/opt-logs/listener,true",
+            "/aha-platform-iam,aha-platform-iam,POST,/opt-logs/listener,true",
+            "/iam,aha-platform-iam,GET,/opt-logs,false",
             "/iam,aha-platform-iam,POST,/users/lookup,true",
             "/aha-platform-iam,aha-platform-iam,POST,/users/register,true",
             "/iam,aha-platform-iam,POST,/users/42/password-reset,true",
             "/aha-platform-iam,aha-platform-iam,POST,/token/mobile-login,true",
             "/iam,aha-platform-iam,GET,/internal/oauth2/clients/abc,true",
+            "/iam,aha-platform-iam,POST,/internal/device-sessions/challenge,true",
+            "/iam,aha-platform-iam,POST,/internal/device-sessions/cancel,true",
+            "/iam,aha-platform-iam,POST,/internal/device-sessions/prepare,true",
+            "/aha-platform-iam,aha-platform-iam,POST,/internal/device-sessions/commit,true",
+            "/et-platform-iam,et-platform-iam,GET,/internal/device-sessions/status,true",
+            "/iam,aha-platform-iam,DELETE,/internal/device-sessions,true",
+            "/iam,aha-platform-iam,GET,/token/sessions,false",
+            "/iam,aha-platform-iam,POST,/token/device/refresh,false",
+            "/other,other,POST,/internal/device-sessions/prepare,false",
             "/iam,aha-platform-iam,POST,/token/login,false",
             "/iam,aha-platform-iam,PUT,/users/42/reset-password,false",
             "/iam,aha-platform-iam,GET,/users/lookup,false",

@@ -2,6 +2,7 @@ package com.kitaha.platform.iam.tenant.service;
 
 import com.kitaha.framework.db.mybatisplus.ext.SuperService;
 import com.kitaha.platform.iam.tenant.domain.dto.req.TenantSaveReq;
+import com.kitaha.platform.iam.tenant.domain.dto.resp.TenantInitialization;
 import com.kitaha.platform.iam.tenant.domain.entity.Tenant;
 
 public interface TenantService extends SuperService<Tenant> {
@@ -27,4 +28,6 @@ public interface TenantService extends SuperService<Tenant> {
      * @param id id
      */
     void initSqlScript(Long id);
+
+    TenantInitialization initialization(Long id);
 }

@@ -20,6 +20,7 @@ import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.G
 public class IamServiceEndpointFilter implements GlobalFilter, Ordered {
     private static final String LEGACY_IAM_SERVICE = "et-platform-iam";
     private static final String MANAGEMENT_PATH = "/internal/oauth2/clients";
+    private static final String SESSION_PATH = "/internal/device-sessions";
 
     @Override
     public int getOrder() {
@@ -38,7 +39,9 @@ public class IamServiceEndpointFilter implements GlobalFilter, Ordered {
             boolean accountOperation = HttpMethod.POST.equals(exchange.getRequest().getMethod())
                     && (path.equals("/users/lookup") || path.equals("/users/register")
                     || path.equals("/token/mobile-login") || path.matches("/users/[^/]+/password-reset"));
-            if (accountOperation || path.equals(MANAGEMENT_PATH) || path.startsWith(MANAGEMENT_PATH + "/")) {
+            if (accountOperation || path.equals("/opt-logs/listener")
+                    || path.equals(MANAGEMENT_PATH) || path.startsWith(MANAGEMENT_PATH + "/")
+                    || path.equals(SESSION_PATH) || path.startsWith(SESSION_PATH + "/")) {
                 exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
                 return exchange.getResponse().setComplete();
             }

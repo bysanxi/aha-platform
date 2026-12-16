@@ -1,6 +1,6 @@
 package com.kitaha.platform.iam.auth.service;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.kitaha.platform.iam.auth.session.SessionLifecycle;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.kitaha.framework.commons.entity.enums.UserType;
 import com.kitaha.framework.commons.exception.CheckedException;
@@ -21,6 +21,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class UserAccountService {
+    private final SessionLifecycle lifecycle;
     private final UserMapper users;
     private final UserSessionService sessions;
 
@@ -63,7 +64,7 @@ public class UserAccountService {
         if (updated != 1) {
             throw CheckedException.badRequest("用户不存在或不允许找回密码");
         }
-        StpUtil.logout(id);
+        lifecycle.reset(tenant.getId(), id);
         return new Registered(id);
     }
 
@@ -74,6 +75,6 @@ public class UserAccountService {
         if (user == null) {
             throw CheckedException.notFound("用户不存在");
         }
-        return sessions.login(tenant, user, "mobile", "sms");
+        return sessions.login(tenant, user, "mobile", "sms", request.webLogin());
     }
 }

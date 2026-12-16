@@ -1,6 +1,5 @@
 package com.kitaha.platform.iam.base.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.kitaha.framework.boot.log.AccessLogInfo;
 import com.kitaha.framework.db.mybatisplus.ext.SuperServiceImpl;
 import com.kitaha.framework.db.utils.TenantHelper;
@@ -9,6 +8,7 @@ import com.kitaha.platform.iam.base.repository.OptLogMapper;
 import com.kitaha.platform.iam.base.service.OptLogService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -21,7 +21,10 @@ public class OptLogServiceImpl extends SuperServiceImpl<OptLogMapper, OptLog> im
     @Override
     public void listener(AccessLogInfo info) {
         TenantHelper.executeWithTenantDb(info.getTenantCode(), () -> {
-            return this.optLogMapper.insert(BeanUtil.toBean(info, OptLog.class));
+            var row = new OptLog();
+            BeanUtils.copyProperties(info, row, "token", "request", "response", "message", "uri");
+            row.setStatus(info.getStatus());
+            return this.optLogMapper.insert(row);
         });
     }
     

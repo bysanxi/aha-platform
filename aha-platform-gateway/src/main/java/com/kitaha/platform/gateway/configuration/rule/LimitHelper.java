@@ -1,109 +1,69 @@
 package com.kitaha.platform.gateway.configuration.rule;
 
-import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.IdUtil;
-import com.google.common.collect.Lists;
-import com.kitaha.framework.commons.JacksonUtils;
+import com.kitaha.framework.commons.exception.CheckedException;
 import com.kitaha.platform.gateway.rest.domain.BlacklistRule;
 import com.kitaha.platform.gateway.rest.domain.LimitRule;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 
-import java.net.InetSocketAddress;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import static com.kitaha.platform.gateway.configuration.rule.GatewayRule.Constants.DEFAULT_RULE_LIMIT_TOTAL;
-import static com.kitaha.platform.gateway.configuration.rule.GatewayRule.Constants.GLOBAL_RANGE;
-import static com.kitaha.platform.gateway.configuration.rule.GatewayRule.GatewayRuleEnum.RULE_LIMIT;
 
 @Component
-@RequiredArgsConstructor
-public class LimitHelper implements GatewayRule<LimitRule> {
-    
-    private final StringRedisTemplate stringRedisTemplate;
-    
-    private final BlacklistHelper blacklistHelper;
-    
-    public List<LimitRule> query() {
-        final Set<Object> keys = stringRedisTemplate.opsForHash().keys(RULE_LIMIT.hashKey());
-        if (CollectionUtil.isEmpty(keys)) {
-            return Lists.newArrayList();
-        }
-        return stringRedisTemplate.opsForHash().multiGet(RULE_LIMIT.hashKey(), keys).stream()
-                .map(object -> {
-                    LimitRule rule = JacksonUtils.toBean(object.toString(), LimitRule.class);
-                    if (rule != null) {
-                        final Object visits = Optional.ofNullable(stringRedisTemplate.opsForHash()
-                                .get(RULE_LIMIT.visitsKey(), rule.getId())).orElse("0");
-                        rule.setVisits(Long.parseLong(visits.toString()));
-                    }
-                    return rule;
-                }).collect(Collectors.toList());
+public class LimitHelper extends GatewayRule<LimitRule> {
+    // Each rule and scope owns one 60-second window, starting at the first matching request.
+    private static final DefaultRedisScript<Long> COUNT = new DefaultRedisScript<>("""
+            local count = redis.call('INCR', KEYS[1])
+            if count == 1 then redis.call('EXPIRE', KEYS[1], 60) end
+            return count
+            """, Long.class);
+    private final BlacklistHelper blacklist;
+
+    public LimitHelper(StringRedisTemplate redis, BlacklistHelper blacklist) {
+        super(redis, "gateway:rule:limit", "gateway:rule:limit:visits", LimitRule.class);
+        this.blacklist = blacklist;
     }
-    
+
+    @Override
     public void saveOrUpdate(LimitRule rule) {
-        if (rule == null) {
-            return;
+        if (rule.getTotal() == null || rule.getTotal() < 1 || rule.getTotal() > 9999999
+                || rule.getRange() == null || (rule.getRange() != 0 && rule.getRange() != 1)) {
+            throw CheckedException.badRequest("请选择计数范围并填写 1 至 9999999 的请求阈值");
         }
-        if (rule.getId() == null) {
-            String uuid = IdUtil.fastSimpleUUID();
-            rule.setId(uuid);
-        }
-        if (rule.getCreateTime() == null) {
-            rule.setCreateTime(Instant.now());
-        }
-        stringRedisTemplate.opsForHash().put(RULE_LIMIT.hashKey(), rule.getId(), JacksonUtils.toJson(rule));
+        super.saveOrUpdate(rule);
     }
-    
-    public void delete(String id) {
-        stringRedisTemplate.opsForHash().delete(RULE_LIMIT.hashKey(), id);
-    }
-    
+
     public boolean hostTrace(ServerWebExchange exchange) {
-        final ServerHttpRequest request = exchange.getRequest();
-        final InetSocketAddress remoteAddress = request.getRemoteAddress();
-        if (remoteAddress == null) {
-            return false;
-        }
-        final String hostName = remoteAddress.getAddress().getHostName();
-        final LimitRule limitRule = getByPath(stringRedisTemplate, exchange.getRequest(), RULE_LIMIT);
-        if (limitRule == null) {
-            return false;
-        }
-        Long increment;
-        if (limitRule.getRange() == GLOBAL_RANGE) {
-            increment = stringRedisTemplate.opsForHash().increment(DEFAULT_RULE_LIMIT_TOTAL, limitRule.getId(), 1);
-        } else {
-            increment = stringRedisTemplate.opsForHash().increment(DEFAULT_RULE_LIMIT_TOTAL, hostName, 1);
-        }
-        stringRedisTemplate.opsForHash().put(RULE_LIMIT.visitsKey(), limitRule.getId(), String.valueOf(increment));
-        boolean overflow = increment > limitRule.getTotal();
-        if (overflow && limitRule.getBlacklist()) {
-            final BlacklistRule blacklistRule = blacklistHelper.getById(limitRule.getId());
-            if (blacklistRule != null) {
-                return true;
+        var request = exchange.getRequest();
+        var peer = request.getRemoteAddress();
+        var now = Instant.now();
+        boolean exceeded = false;
+        for (var rule : rules()) {
+            if (!matches(rule, request, now)) continue;
+            boolean global = Integer.valueOf(0).equals(rule.getRange());
+            if (!global && (peer == null || peer.getAddress() == null)) return true;
+            String scope = global ? "global" : peer.getAddress().getHostAddress();
+            String key = "gateway:limit:window:" + rule.getId() + ":" + scope;
+            long count = redis.execute(COUNT, List.of(key));
+            hit(rule.getId());
+            if (count <= rule.getTotal()) continue;
+            exceeded = true;
+            if (count == rule.getTotal() + 1 && Boolean.TRUE.equals(rule.getBlacklist())
+                    && peer != null && peer.getAddress() != null) {
+                var ban = new BlacklistRule();
+                ban.setIp(peer.getAddress().getHostAddress());
+                ban.setDescription("触发限流，限制访问 1 小时");
+                ban.setStatus(true);
+                ban.setStartTime(now);
+                ban.setEndTime(now.plus(1, ChronoUnit.HOURS));
+                ban.setMethod(rule.getMethod());
+                ban.setPath(rule.getPath());
+                blacklist.saveOrUpdate(ban);
             }
-            // 添加黑名单
-            BlacklistRule record = new BlacklistRule();
-            record.setId(limitRule.getId());
-            record.setDescription("访问" + limitRule.getPath() + "频率过快被拉入黑名单24小时");
-            record.setStatus(true);
-            final Instant now = Instant.now();
-            record.setStartTime(now);
-            record.setEndTime(now.plus(1, ChronoUnit.HOURS));
-            record.setIp(remoteAddress.getAddress().getHostAddress());
-            record.setMethod(limitRule.getMethod());
-            record.setPath(limitRule.getPath());
-            blacklistHelper.saveOrUpdate(record);
         }
-        return overflow;
+        return exceeded;
     }
 }

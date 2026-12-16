@@ -1,6 +1,5 @@
 package com.kitaha.platform.gateway.rest;
 
-import cn.hutool.core.util.IdUtil;
 import com.kitaha.framework.commons.entity.Result;
 import com.kitaha.platform.gateway.configuration.rule.LimitHelper;
 import com.kitaha.platform.gateway.rest.domain.LimitRule;
@@ -32,14 +31,14 @@ public class LimitController {
     
     @PostMapping
     public Result<Void> add(@RequestBody LimitRule rule) {
-        String uuid = IdUtil.fastSimpleUUID();
-        rule.setId(uuid);
+        rule.setId(null);
         limitHelper.saveOrUpdate(rule);
         return Result.success();
     }
     
     @PutMapping("/{id}")
     public Result<Void> edit(@PathVariable String id, @RequestBody LimitRule rule) {
+        rule.setId(id);
         limitHelper.saveOrUpdate(rule);
         return Result.success();
     }

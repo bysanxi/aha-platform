@@ -12,12 +12,14 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 动态路由自动装配
  */
 @Slf4j
 @Configuration
+@EnableScheduling
 @RequiredArgsConstructor
 @EnableConfigurationProperties(DynamicRouteProperties.class)
 @ConditionalOnProperty(prefix = "spring.cloud.gateway", name = "enabled", havingValue = "true", matchIfMissing = true)

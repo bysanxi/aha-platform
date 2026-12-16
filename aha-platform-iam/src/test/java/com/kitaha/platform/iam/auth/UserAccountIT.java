@@ -59,7 +59,7 @@ class UserAccountIT {
         String selectPassword = "SELECT password FROM t_user WHERE id=?";
         String digest = db.queryForObject(selectPassword, String.class, id);
         assertTrue(PasswordEncoderHelper.matches(initial, digest));
-        var session = accounts.mobileLogin(new MobileLogin("8888", mobile));
+        var session = accounts.mobileLogin(new MobileLogin("8888", mobile, null));
         assertTrue(redis.hasKey("Authorization:login:token:" + session.getAccessToken()));
         assertTrue(redis.hasKey("Authorization:var:same-token"));
         assertEquals("mobile", session.getClientId());
@@ -73,7 +73,7 @@ class UserAccountIT {
         assertEquals(id.longValue(), body.path("data").path("userId").asLong());
         var untrusted = HttpRequest.newBuilder(URI.create("http://127.0.0.1:15979/token/mobile-login"))
                 .header("Authorization", "Bearer " + session.getAccessToken()).header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(new MobileLogin("8888", mobile)))).build();
+                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(new MobileLogin("8888", mobile, null)))).build();
         var denied = http.send(untrusted, HttpResponse.BodyHandlers.ofString());
         assertEquals(403, json.readTree(denied.body()).path("code").asInt());
         assertThrows(RuntimeException.class, () -> accounts.resetPassword(id, new PasswordReset("0000", updated)));
@@ -85,7 +85,7 @@ class UserAccountIT {
         assertTrue(passwordLogin(username, updated));
         db.update("UPDATE t_user SET status=false WHERE id=?", id);
         assertFalse(accounts.lookup(new Lookup("8888", LookupType.mobile, mobile)).status());
-        assertThrows(RuntimeException.class, () -> accounts.mobileLogin(new MobileLogin("8888", mobile)));
+        assertThrows(RuntimeException.class, () -> accounts.mobileLogin(new MobileLogin("8888", mobile, null)));
     }
 
     private boolean passwordLogin(String username, String password) throws Exception {

@@ -2,7 +2,7 @@ package com.kitaha.platform.iam.base.domain.dto.req;
 
 import cn.hutool.core.lang.RegexPool;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
@@ -21,8 +21,8 @@ public class ChangeUserInfoReq {
     private String email;
     
     @Schema(description = "昵称")
-    @NotEmpty(message = "昵称不能为空")
-    @Length(max = 64, message = "昵称长度不能超过{max}")
+    @NotBlank(message = "昵称不能为空")
+    @Length(max = 50, message = "昵称长度不能超过{max}")
     private String nickname;
     
     @Schema(description = "手机号")
@@ -34,6 +34,7 @@ public class ChangeUserInfoReq {
     private LocalDate birthday;
     
     @Schema(description = "描述")
+    @Length(max = 255, message = "个人简介长度不能超过{max}")
     private String description;
     
 }

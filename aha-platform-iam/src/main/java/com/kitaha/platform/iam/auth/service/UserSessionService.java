@@ -1,13 +1,12 @@
 package com.kitaha.platform.iam.auth.service;
 
 import cn.dev33.satoken.config.SaTokenConfig;
-import cn.dev33.satoken.context.SaHolder;
-import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import com.kitaha.framework.commons.exception.CheckedException;
 import com.kitaha.framework.db.utils.TenantHelper;
-import com.kitaha.platform.iam.auth.support.domain.UserTenantAuthentication;
+import com.kitaha.platform.iam.auth.session.SessionLifecycle;
 import com.kitaha.platform.iam.contract.account.LoginResp;
+import com.kitaha.platform.iam.contract.account.WebLoginProof;
 import com.kitaha.platform.iam.system.domain.entity.User;
 import com.kitaha.platform.iam.tenant.domain.entity.Tenant;
 import com.kitaha.platform.iam.tenant.repository.TenantMapper;
@@ -17,9 +16,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class UserSessionService {
-    public static final String AUTHENTICATION = "authentication";
-    public static final String LOGIN_METHOD = "iam.loginMethod";
-
+    private final SessionLifecycle lifecycle;
     private final TenantMapper tenants;
     private final SaTokenConfig tokenConfig;
 
@@ -34,15 +31,13 @@ public class UserSessionService {
         return tenant;
     }
 
-    public LoginResp login(Tenant tenant, User user, String clientId, String method) {
+    public LoginResp login(Tenant tenant, User user, String clientId, String method, WebLoginProof proof) {
         if (!Boolean.TRUE.equals(user.getStatus())) {
             throw CheckedException.badRequest("用户已被禁用");
         }
-        SaHolder.getStorage().set(AUTHENTICATION, UserTenantAuthentication.builder().tenant(tenant).user(user).build());
-        SaHolder.getStorage().set(LOGIN_METHOD, method);
-        StpUtil.login(user.getId(), clientId);
-        SaTokenInfo token = StpUtil.getTokenInfo();
-        return LoginResp.builder().accessToken(token.getTokenValue()).expiresIn(token.getTokenTimeout())
+        String token = lifecycle.login(tenant.getId(), user.getId(), clientId, method,
+                "password".equals(method) ? user.getPassword() : null, proof);
+        return LoginResp.builder().accessToken(token).expiresIn(StpUtil.getStpLogic().getTokenTimeout(token))
                 .clientId(clientId).tokenType(tokenConfig.getTokenPrefix()).build();
     }
 }

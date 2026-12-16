@@ -42,6 +42,7 @@ public class OAuth2AutoConfiguration implements WebMvcConfigurer {
                         } else {
                             StpUtil.checkLogin();
                         }
+                        ManagedDeviceAccess.checkCurrent(extProperties);
                     });
             // 设置较低优先级，确保全局异常处理器先执行
         })).excludePathPatterns("/error").addPathPatterns("/**").order(Ordered.HIGHEST_PRECEDENCE);

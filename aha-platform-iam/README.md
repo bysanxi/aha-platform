@@ -9,7 +9,15 @@ IAM 为内部团队提供登录、租户隔离和角色授权。经 Gateway 调�
 - 用户通过 `PUT /token/change_password` 校验原密码并更换密码。具有重置权限的管理员调用 `PUT /users/{id}/reset-password` 时，响应的 `data.temporaryPassword` 返回随机新密码。改密或重置会注销该用户现有会话。
 - 登录审计按 `/login_logs` 查询，操作审计按 `/opt-logs` 查询。两者都受租户和权限约束。
 
+用户登录、续期和同设备替换的设计及现状见[用户认证、设备身份与登录会话总体设计](../docs/design/user-authentication-and-device-sessions.md)。Web、Desktop 和未来原生 App 的统一管理目标见[平台统一登录会话设计（初稿）](../docs/design/unified-login-sessions.md)。
+
+使用 IDEA 的常规 `IamApplication` 启动项。桌面联调时在本机 Nacos 的 `DEFAULT_GROUP/aha-platform-iam.properties` 设置 `extend.public-api-origin=http://127.0.0.1`，无需指定 Spring Profile。本机与正式环境的入口、签名源及共享安全组件要求见[外部入口与会话作用域](../docs/design/device-session-v2-contract.md#外部入口与会话作用域)。
+
+多副本部署前核对[认证状态与主体锁](../docs/design/device-session-v2-contract.md#多实例下的认证状态)及[多实例部署与验收](../docs/deployment/configuration.md#多实例部署与验收)。
+
 ## 业务服务调用账户接口
+
+四组共享接口的职责和路由前缀见[内部服务 API 与 Feign 接口开发规范](../rules/general/aha-platform-internal-api.md)。设备会话的内部交接和外部续期分开注册，外部续期路径维持 `POST /token/device/refresh`。
 
 业务后端通过 `UserAccountFeign` 直连 IAM。四个方法均使用 POST，Feign 自动附带平台的 Same-Token，Gateway 屏蔽这些入口。验证码、邀请码和找回凭证由业务后端验证。IAM 按请求中的 `tenantCode` 定位启用的租户。
 

@@ -6,7 +6,7 @@ import lombok.Data;
 import java.time.Instant;
 
 @Data
-public class BlacklistRule {
+public class BlacklistRule implements CommonRule {
     
     @Schema(description = "ID")
     private String id;

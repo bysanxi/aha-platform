@@ -10,6 +10,7 @@ import com.kitaha.framework.redis.plus.anontation.RedisParam;
 import com.kitaha.platform.iam.tenant.domain.dto.req.TenantPageReq;
 import com.kitaha.platform.iam.tenant.domain.dto.req.TenantSaveReq;
 import com.kitaha.platform.iam.tenant.domain.dto.resp.TenantPageResp;
+import com.kitaha.platform.iam.tenant.domain.dto.resp.TenantInitialization;
 import com.kitaha.platform.iam.tenant.domain.entity.Tenant;
 import com.kitaha.platform.iam.tenant.service.TenantService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -74,6 +75,13 @@ public class TenantController {
     @RedisLock(prefix = "tenant:init-script")
     public void initSqlScript(@RedisParam(name = "id") @PathVariable Long id) {
         tenantService.initSqlScript(id);
+    }
+
+    @GetMapping("/{id}/init-status")
+    @SaCheckPermission("tenant:init-script")
+    @Operation(summary = "核对租户初始化结果")
+    public TenantInitialization initialization(@PathVariable("id") Long id) {
+        return tenantService.initialization(id);
     }
 
     @DeleteMapping("/{id}")

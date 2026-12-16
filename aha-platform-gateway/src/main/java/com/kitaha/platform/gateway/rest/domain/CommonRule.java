@@ -1,17 +1,16 @@
 package com.kitaha.platform.gateway.rest.domain;
 
-import lombok.Data;
-
 import java.time.Instant;
 
-@Data
-public class CommonRule {
-    
-    private String id;
-    private String method;
-    private String path;
-    private Boolean status;
-    private Instant startTime;
-    private Instant endTime;
-    
+public interface CommonRule {
+    String getId();
+    String getMethod();
+    String getPath();
+    Boolean getStatus();
+    Instant getStartTime();
+    Instant getEndTime();
+    Instant getCreateTime();
+    void setId(String id);
+    void setCreateTime(Instant time);
+    void setVisits(Long visits);
 }

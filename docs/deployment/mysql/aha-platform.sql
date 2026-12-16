@@ -122,6 +122,10 @@ CREATE TABLE `sys_registered_client` (
 
 INSERT INTO `sys_registered_client` (`id`, `client_id`, `client_id_issued_at`, `client_secret`, `client_secret_expires_at`, `client_name`, `client_authentication_methods`, `grant_types`, `redirect_uris`, `post_logout_redirect_uris`, `scopes`, `client_settings`, `token_settings`, `status`, `deleted`, `create_by`, `create_name`, `create_time`, `last_modify_by`, `last_modify_name`, `last_modify_time`) VALUES (1, 'pc-web', '2024-09-11 06:39:32', 'pc-web', NULL, 'PC-WEB 管理系统', 'client_secret_basic', 'password', 'http://127.0.0.1:5001/oauth2/code,https://www.baidu.com', '', '[[[wp]]]', '{\"@class\":\"java.util.Collections$UnmodifiableMap\",\"settings.client.require-proof-key\":false,\"settings.client.require-authorization-consent\":true}', '{\"accessTokenTimeToLive\":120}', b'1', b'0', NULL, NULL, '2023-09-15 16:43:14', NULL, NULL, '2024-12-07 12:24:30');
 
+INSERT INTO sys_registered_client
+    (client_id, client_name, client_authentication_methods, grant_types, scopes, token_settings)
+VALUES ('aha-admin-web', 'Aha Platform 管理台', 'none', 'password', '', '{}');
+
 CREATE TABLE `sys_resource` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
   `client_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '归属的应用',
@@ -383,3 +387,34 @@ CREATE TABLE `t_user` (
 
 INSERT INTO `t_user` (`id`, `tenant_id`, `username`, `password`, `nickname`, `org_id`, `readonly`, `email`, `mobile`, `sex`, `type`, `status`, `avatar`, `description`, `birthday`, `last_login_ip`, `last_login_time`, `deleted`, `create_by`, `create_name`, `create_time`, `last_modify_by`, `last_modify_name`, `last_modify_time`) VALUES (1, 1, 'admin', '{bcrypt}$2a$10$R2AdNVf402GnqcJejdjY..wOHP5hFt5x0vz5qXdTVG.udcdFmqu.K', '平台管理员', 100, b'0', NULL, NULL, 1, '0', b'1', NULL, NULL, NULL, NULL, NULL, b'0', 0, '系统管理员', '2020-10-16 03:25:36', 1, '平台管理员', '2026-01-15 14:26:06');
 INSERT INTO `t_user` (`id`, `tenant_id`, `username`, `password`, `nickname`, `org_id`, `readonly`, `email`, `mobile`, `sex`, `type`, `status`, `avatar`, `description`, `birthday`, `last_login_ip`, `last_login_time`, `deleted`, `create_by`, `create_name`, `create_time`, `last_modify_by`, `last_modify_name`, `last_modify_time`) VALUES (8, 8, 'admin', '{bcrypt}$2a$10$CUJcTWhs.tzppV2OG2dkkeeE3M11tTi.Pb9pV6sOXcFPyqQIj6q9K', '租户8888', 800, b'0', NULL, NULL, 1, '1', b'1', NULL, NULL, NULL, NULL, NULL, b'0', 1, '平台管理员', '2025-12-11 17:38:50', NULL, NULL, NULL);
+
+-- 网关管理写权限。先升级全部 Gateway 实例，再串行执行本脚本。
+START TRANSACTION;
+
+INSERT INTO sys_resource
+    (client_id, title, permission, parent_id, path, sequence, type, status, visible, deleted)
+SELECT p.client_id, CASE p.permission
+        WHEN 'dev:gateway:route' THEN '维护路由'
+        WHEN 'dev:gateway:limit' THEN '维护限流'
+        WHEN 'dev:gateway:blacklist' THEN '维护限访'
+    END, CONCAT(p.permission, ':write'), p.id, '', 1, 'button', 1, 1, 0
+FROM sys_resource p
+LEFT JOIN sys_resource w ON w.client_id = p.client_id AND w.permission = CONCAT(p.permission, ':write')
+WHERE p.client_id = 'pc-web' AND p.type = 'menu' AND p.deleted = 0 AND p.status = 1
+  AND p.permission IN ('dev:gateway:route', 'dev:gateway:limit', 'dev:gateway:blacklist')
+  AND w.id IS NULL;
+
+INSERT INTO sys_role_res (role_id, res_id, deleted, create_time)
+SELECT DISTINCT r.id, w.id, 0, CURRENT_TIMESTAMP
+FROM sys_role r
+JOIN sys_role_res g ON g.role_id = r.id AND g.deleted = 0
+JOIN sys_resource p ON p.id = g.res_id AND p.deleted = 0 AND p.status = 1
+JOIN sys_resource w ON w.parent_id = p.id AND w.client_id = p.client_id
+    AND w.permission = CONCAT(p.permission, ':write') AND w.type = 'button' AND w.deleted = 0 AND w.status = 1
+LEFT JOIN sys_role_res old_grant ON old_grant.role_id = r.id AND old_grant.res_id = w.id
+WHERE r.tenant_id = 1 AND r.code = 'PLATFORM-ADMIN' AND r.super = 1 AND r.status = 1
+  AND p.client_id = 'pc-web' AND p.type = 'menu'
+  AND p.permission IN ('dev:gateway:route', 'dev:gateway:limit', 'dev:gateway:blacklist')
+  AND old_grant.id IS NULL;
+
+COMMIT;

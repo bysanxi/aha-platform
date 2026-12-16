@@ -15,6 +15,8 @@ IAM 支持 OAuth 2.0 的 `client_credentials` 模式。接入方颁发客户端�
 
 ## 二、用户会话与内部认证
 
+[客户端令牌签发](../../aha-platform-iam/src/main/java/com/kitaha/platform/iam/auth/service/OAuthClientTokens.java)独立于用户登录。即使绑定用户，`client_credentials` 也不增加该用户的登录会话数。多台显示终端共用同一客户端注册时，令牌数不能代表在线终端数。共享密钥应由可保密的接入服务持有。用户数量配置与单屏管理边界见[统一登录会话设计](unified-login-sessions.md#屏幕显示终端与客户端凭据)。
+
 IAM 使用 Sa-Token 1.45.0 及同版本的 OAuth 2.0 模块。`POST /iam/token/login` 调用 `StpUtil.login` 签发用户会话。Feign 拦截器在请求模板缺少 `Authorization` 时添加 Same-Token。对于受 MVC 规则保护的路径，接收端优先校验非空 Same-Token，否则检查用户登录态。[依赖版本](../../aha-platform-dependencies/pom.xml) · [密码登录](../../aha-platform-iam/src/main/java/com/kitaha/platform/iam/auth/service/PasswordLoginService.java) · [Feign 发送逻辑](../../aha-platform-framework/aha-security-spring-boot-starter/src/main/java/com/kitaha/framework/security/configuration/feign/AutoSaSameConfiguration.java) · [MVC 校验逻辑](../../aha-platform-framework/aha-security-spring-boot-starter/src/main/java/com/kitaha/framework/security/configuration/OAuth2AutoConfiguration.java)
 
 IAM 为取令牌和身份解析提供独立的端点。`/oauth2/**` 属于默认用户会话拦截豁免路径，该路径下的 OAuth 资源端点验证 Bearer 和 scope。[会话豁免配置](../../aha-platform-framework/aha-security-spring-boot-starter/src/main/java/com/kitaha/framework/security/configuration/SecurityExtProperties.java)

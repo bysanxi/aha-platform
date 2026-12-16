@@ -60,6 +60,12 @@ public class JsonExceptionHandler extends DefaultErrorWebExceptionHandler {
     protected Map<String, Object> getErrorAttributes(ServerRequest request, ErrorAttributeOptions errorAttributeOptions) {
         int code = HttpStatus.INTERNAL_SERVER_ERROR.value();
         Throwable error = super.getError(request);
+        if (error instanceof CheckedException checked) {
+            return response(checked.getCode(), checked.getMessage());
+        }
+        if (error instanceof org.springframework.web.server.ServerWebInputException) {
+            return response(400, "请求参数无效，请检查规则内容");
+        }
         final String message = error.getMessage();
         if (StrUtil.contains(message, UNABLE_ERROR) || StrUtil.contains(message, CONNECTION_REFUSED)) {
             return response(HttpStatus.NOT_FOUND.value(), "当前可能正处于发版状态,请稍后再试");

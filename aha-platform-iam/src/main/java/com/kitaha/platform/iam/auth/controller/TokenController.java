@@ -2,6 +2,7 @@ package com.kitaha.platform.iam.auth.controller;
 
 import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.stp.StpUtil;
+import com.kitaha.platform.iam.auth.session.SessionLifecycle;
 import com.kitaha.framework.commons.exception.CheckedException;
 import com.kitaha.framework.commons.security.AuthenticationContext;
 import com.kitaha.framework.security.domain.UserInfoDetails;
@@ -15,10 +16,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +29,7 @@ import java.util.List;
 @Tag(name = "Token管理", description = "Token管理")
 public class TokenController {
 
+    private final SessionLifecycle lifecycle;
     private final AuthenticationContext context;
     private final UserService userService;
     private final PasswordLoginService passwordLoginService;
@@ -40,13 +44,26 @@ public class TokenController {
     @GetMapping("/userinfo")
     @Operation(summary = "用户信息", description = "获取用户信息")
     public UserInfoDetails userinfo() {
-        return (UserInfoDetails) context.getContext();
+        var identity = (UserInfoDetails) context.getContext();
+        var user = userService.getById(identity.getUserId());
+        if (user == null || !Objects.equals(identity.getTenantId(), user.getTenantId())) {
+            throw CheckedException.notFound("当前用户不存在");
+        }
+        // A profile saved through a different IAM instance must be visible on the next read.
+        var result = new UserInfoDetails();
+        BeanUtils.copyProperties(identity, result, "password");
+        result.setNickname(user.getNickname());
+        result.setDescription(user.getDescription());
+        result.setBirthday(user.getBirthday());
+        result.setEmail(user.getEmail());
+        result.setMobile(user.getMobile());
+        return result;
     }
 
     @GetMapping("/func_permissions")
     @Operation(summary = "用户信息", description = "获取用户信息")
     public List<String> funcPermissionList() {
-        return context.funcPermissionList();
+        return StpUtil.getPermissionList();
     }
 
     @PutMapping("/change_password")
@@ -68,6 +85,6 @@ public class TokenController {
     @DeleteMapping("/logout")
     @Operation(summary = "退出登录")
     public void logout() {
-        StpUtil.logout();
+        lifecycle.logout();
     }
 }

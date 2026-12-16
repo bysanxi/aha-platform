@@ -1,6 +1,5 @@
 package com.kitaha.platform.iam.auth.listener;
 
-import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.listener.SaTokenListener;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
@@ -14,8 +13,6 @@ import com.kitaha.framework.security.configuration.SecurityExtProperties;
 import com.kitaha.framework.security.domain.UserInfoDetails;
 import com.kitaha.platform.iam.auth.domain.entity.LoginLog;
 import com.kitaha.platform.iam.auth.repository.LoginLogMapper;
-import com.kitaha.platform.iam.auth.service.UserSessionService;
-import com.kitaha.platform.iam.auth.support.domain.UserTenantAuthentication;
 import com.kitaha.platform.iam.system.domain.entity.User;
 import com.kitaha.platform.iam.system.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,17 +41,19 @@ public class WpTokenListener implements SaTokenListener {
      */
     @Override
     public void doLogin(String loginType, Object loginId, String tokenValue, SaLoginParameter loginParameter) {
+        // IAM stages both Web and Desktop credentials. Audit only after the atomic publish succeeds.
+    }
+
+    public void recordLogin(UserInfoDetails info, String tokenValue, SaLoginParameter loginParameter, String method) {
         String ip = JakartaServletUtil.getClientIP(request);
         String region = RegionUtils.getRegion(ip);
         String ua = request.getHeader(USER_AGENT);
         var userAgent = NativeUserAgent.parse(ua);
-        final long userId = (long) loginId;
-        UserTenantAuthentication authentication = SaHolder.getStorage().getModel(UserSessionService.AUTHENTICATION, UserTenantAuthentication.class);
-        UserInfoDetails info = this.userService.userinfo(authentication);
+        final long userId = info.getUserId();
         LoginLog loginLog = LoginLog.builder().principal(info.getUsername()).clientId(loginParameter.getDeviceType())
                 .tenantId(info.getTenantId()).tenantCode(info.getTenantCode()).location(region).ip(ip)
                 .platform(userAgent.platform()).engine(userAgent.engine()).browser(userAgent.browser()).os(userAgent.os())
-                .loginType(SaHolder.getStorage().getString(UserSessionService.LOGIN_METHOD)).createBy(userId)
+                .loginType(method).createBy(userId)
                 .createTime(Instant.now()).createName(info.getNickname()).build();
         info.setLoginLog(JacksonUtils.readValue(JacksonUtils.toJson(loginLog), new TypeReference<>() {
         }));

@@ -13,6 +13,7 @@ import com.kitaha.framework.security.utils.PasswordEncoderHelper;
 import com.kitaha.platform.iam.system.domain.entity.*;
 import com.kitaha.platform.iam.system.repository.*;
 import com.kitaha.platform.iam.tenant.domain.dto.req.TenantSaveReq;
+import com.kitaha.platform.iam.tenant.domain.dto.resp.TenantInitialization;
 import com.kitaha.platform.iam.tenant.domain.entity.Tenant;
 import com.kitaha.platform.iam.tenant.repository.TenantMapper;
 import com.kitaha.platform.iam.tenant.service.TenantService;
@@ -72,7 +73,9 @@ public class TenantServiceImpl extends SuperServiceImpl<TenantMapper, Tenant> im
     @Override
     @DSTransactional(rollbackFor = Exception.class)
     public void initSqlScript(Long id) {
-        var tenant = Optional.ofNullable(this.baseMapper.selectById(id)).orElseThrow(() -> CheckedException.notFound("租户信息不存在"));
+        var tenant = Optional.ofNullable(baseMapper.selectOne(Wraps.<Tenant>lbQ()
+                        .eq(Tenant::getId, id).last("FOR UPDATE")))
+                .orElseThrow(() -> CheckedException.notFound("租户信息不存在"));
         if (!tenant.getStatus()) {
             throw CheckedException.badRequest("租户未启用");
         }
@@ -93,6 +96,14 @@ public class TenantServiceImpl extends SuperServiceImpl<TenantMapper, Tenant> im
                 .orElseThrow(() -> CheckedException.notFound("平台租户不存在")).getId();
     }
 
+    @Override
+    public TenantInitialization initialization(Long id) {
+        if (baseMapper.selectById(id) == null) {
+            throw CheckedException.notFound("租户不存在");
+        }
+        return baseMapper.initialization(id);
+    }
+
     private Role selectTenantAdminRole() {
         return Optional.ofNullable(roleMapper.selectOne(Wraps.<Role>lbQ()
                         .eq(Role::getCode, "TENANT-ADMIN")
@@ -102,8 +113,9 @@ public class TenantServiceImpl extends SuperServiceImpl<TenantMapper, Tenant> im
 
     private void initColumnTypeTenant(Tenant tenant) {
         TenantHelper.runWithIgnoreStrategy(() -> {
-            if (userMapper.selectCount(User::getTenantId, tenant.getId()) > 0) {
-                throw CheckedException.badRequest("该租户已有用户，无需重复初始化");
+            var existing = baseMapper.initialization(tenant.getId());
+            if (existing.users() > 0 || existing.roots() > 0 || existing.roles() > 0) {
+                throw CheckedException.badRequest("该租户已有用户、根机构或默认角色，请核对初始化结果");
             }
             Role template = selectTenantAdminRole();
             Role role = Role.builder().tenantId(tenant.getId()).code(template.getCode())

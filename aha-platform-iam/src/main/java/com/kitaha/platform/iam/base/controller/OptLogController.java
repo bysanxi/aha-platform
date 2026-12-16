@@ -3,6 +3,7 @@ package com.kitaha.platform.iam.base.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kitaha.framework.boot.log.AccessLogInfo;
+import com.kitaha.framework.commons.exception.CheckedException;
 import com.kitaha.framework.commons.security.AuthenticationContext;
 import com.kitaha.framework.db.mybatisplus.wrap.Wraps;
 import com.kitaha.platform.iam.base.domain.dto.req.OptLogPageReq;
@@ -34,10 +35,20 @@ public class OptLogController {
     @Operation(summary = "查询日志 - [DONE] - [Levin]", description = "查询日志 - [DONE] - [Levin]")
     @SaCheckPermission(value = {"monitor:log:opt"})
     public Page<OptLog> page(OptLogPageReq req) {
+        Long tenantId = context.tenantId();
+        if (tenantId == null) {
+            throw CheckedException.forbidden();
+        }
         return this.optLogService.page(req.buildPage(), Wraps.<OptLog>lbQ()
+                .eq(OptLog::getTenantId, tenantId)
                 .eq(OptLog::getHttpMethod, req.getHttpMethod())
                 .eq(OptLog::getStatus, req.getStatus())
-                .eq(OptLog::getPlatform, req.getPlatform()));
+                .eq(OptLog::getPlatform, req.getPlatform())
+                .orderByDesc(OptLog::getStartTime, OptLog::getId)
+                .select(OptLog::getId, OptLog::getCreateName, OptLog::getModule, OptLog::getDescription,
+                        OptLog::getHttpMethod, OptLog::getIp, OptLog::getLocation, OptLog::getBrowser,
+                        OptLog::getPlatform, OptLog::getOs, OptLog::getStartTime, OptLog::getEndTime,
+                        OptLog::getDuration, OptLog::getStatus));
     }
     
     @PostMapping("/listener")

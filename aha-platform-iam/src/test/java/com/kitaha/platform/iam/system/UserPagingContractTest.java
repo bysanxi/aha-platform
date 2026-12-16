@@ -13,6 +13,7 @@ import com.kitaha.platform.iam.system.repository.UserMapper;
 import com.kitaha.platform.iam.system.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockMakers;
+import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.cloud.openfeign.support.SpringMvcContract;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -38,6 +39,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class UserPagingContractTest {
+    private static final String BASE_PATH = UserFeign.class.getAnnotation(FeignClient.class).path();
     private final UserService users = mock(UserService.class, withSettings().mockMaker(MockMakers.PROXY));
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new UserController(users, null)).build();
     private final ObjectMapper json = new ObjectMapper();
@@ -54,7 +56,7 @@ class UserPagingContractTest {
         var user = User.builder().id(42L).username("member").sex(Sex.WOMAN).build();
         when(users.pageList(query)).thenReturn(new Page<User>(3, 20, 41).setRecords(List.of(user)));
         var template = metadata.template();
-        var response = mvc.perform(request(HttpMethod.valueOf(template.method()), template.url())
+        var response = mvc.perform(request(HttpMethod.valueOf(template.method()), BASE_PATH + template.url())
                         .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(query)))
                 .andExpect(status().isOk()).andReturn().getResponse();
         var page = json.readValue(response.getContentAsByteArray(), UserPage.class);
@@ -85,7 +87,7 @@ class UserPagingContractTest {
 
         var contract = new SpringMvcContract();
         var single = contract.parseAndValidateMetadata(UserFeign.class, UserFeign.class.getMethod("findById", Long.class));
-        var detail = mvc.perform(request(HttpMethod.valueOf(single.template().method()), single.template().url(), 42))
+        var detail = mvc.perform(request(HttpMethod.valueOf(single.template().method()), BASE_PATH + single.template().url(), 42))
                 .andExpect(status().isOk()).andReturn().getResponse();
         var row = json.readTree(detail.getContentAsByteArray());
         assertThat(row.path("tenantId").asLong()).isEqualTo(7);
@@ -94,7 +96,7 @@ class UserPagingContractTest {
         assertThat(row.has("password")).isFalse();
 
         var batch = contract.parseAndValidateMetadata(UserFeign.class, UserFeign.class.getMethod("findByIds", Set.class));
-        var response = mvc.perform(request(HttpMethod.valueOf(batch.template().method()), batch.template().url())
+        var response = mvc.perform(request(HttpMethod.valueOf(batch.template().method()), BASE_PATH + batch.template().url())
                         .contentType(MediaType.APPLICATION_JSON).content("[42,99]"))
                 .andExpect(status().isOk()).andReturn().getResponse();
         var usersById = json.readTree(response.getContentAsByteArray());

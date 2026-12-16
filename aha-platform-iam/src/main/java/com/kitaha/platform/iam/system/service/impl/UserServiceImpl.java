@@ -1,6 +1,6 @@
 package com.kitaha.platform.iam.system.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
+import com.kitaha.platform.iam.auth.session.SessionLifecycle;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.dynamic.datasource.annotation.DSTransactional;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -45,6 +45,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserServiceImpl extends SuperServiceImpl<UserMapper, User> implements UserService {
 
+    private final SessionLifecycle lifecycle;
     private final UserRoleMapper userRoleMapper;
     private final AuthenticationContext context;
     private final OrgService orgService;
@@ -67,11 +68,13 @@ public class UserServiceImpl extends SuperServiceImpl<UserMapper, User> implemen
     }
 
     @Override
+    @DSTransactional(rollbackFor = Exception.class)
     public void modify(Long id, UserUpdateReq req) {
-        requireVisibleUser(id);
+        final User previous = requireVisibleUser(id);
         requireTenantOrg(req.getOrgId());
         User newUser = BeanUtilPlus.toBean(id, req, User.class);
         this.baseMapper.updateById(newUser);
+        if (Boolean.FALSE.equals(req.getStatus())) lifecycle.disabled(previous.getTenantId(), id);
     }
 
     private void requireTenantOrg(Long orgId) {
@@ -108,7 +111,7 @@ public class UserServiceImpl extends SuperServiceImpl<UserMapper, User> implemen
 
     private LbqWrapper<User> visibleUserQuery() {
         var query = Wraps.<User>lbQ().eq(User::getTenantId, context.tenantId());
-        var permission = context.dataPermission();
+        var permission = dataScopeService.getDataScopeById(context.userId());
         if (permission == null || permission.getScopeType() == null || permission.getScopeType() == DataScopeType.SELF
                 || permission.getScopeType() == DataScopeType.IGNORE) {
             query.eq(User::getId, context.userId());
@@ -124,6 +127,7 @@ public class UserServiceImpl extends SuperServiceImpl<UserMapper, User> implemen
     }
 
     @Override
+    @DSTransactional(rollbackFor = Exception.class)
     public void changePassword(Long userId, String orgPassword, String newPassword) {
         final User user = Optional.ofNullable(this.baseMapper.selectById(userId)).orElseThrow(() -> CheckedException.notFound("用户不存在"));
         if (!PasswordEncoderHelper.matches(orgPassword, user.getPassword())) {
@@ -134,7 +138,7 @@ public class UserServiceImpl extends SuperServiceImpl<UserMapper, User> implemen
         if (updated != 1) {
             throw CheckedException.badRequest("密码已变更，请重新登录");
         }
-        StpUtil.logout(userId);
+        lifecycle.reset(user.getTenantId(), userId);
     }
 
     @Override
@@ -145,6 +149,7 @@ public class UserServiceImpl extends SuperServiceImpl<UserMapper, User> implemen
             throw CheckedException.badRequest("内置用户不允许删除");
         }
         baseMapper.deleteById(id);
+        lifecycle.disabled(user.getTenantId(), id);
         userRoleMapper.delete(Wraps.<UserRole>lbQ().eq(UserRole::getUserId, id));
     }
 
@@ -174,7 +179,7 @@ public class UserServiceImpl extends SuperServiceImpl<UserMapper, User> implemen
         }
         String password = UUID.randomUUID().toString().replace("-", "");
         this.baseMapper.updateById(User.builder().id(id).password(PasswordEncoderHelper.encode(password)).build());
-        StpUtil.logout(id);
+        lifecycle.reset(user.getTenantId(), id);
         return password;
     }
 

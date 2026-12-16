@@ -32,7 +32,7 @@ import java.util.Set;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/users")
+@RequestMapping(UserApi.PATH)
 @Tag(name = "用户管理", description = "用户管理")
 public class UserController implements UserApi {
     
@@ -40,10 +40,8 @@ public class UserController implements UserApi {
     private final DataScopeService dataScopeService;
     
     @Override
-    @PostMapping("/page")
-    @Operation(summary = "用户列表 - [Levin] - [DONE]")
     @SaCheckPermission(value = {"sys:user:page"})
-    public UserPage pageList(@RequestBody UserPageReq req) {
+    public UserPage pageList(UserPageReq req) {
         var page = userService.pageList(req);
         var records = page.getRecords().stream().map(UserController::toUserInfo).toList();
         return new UserPage(records, page.getTotal(), page.getSize(), page.getCurrent(), page.getPages());
@@ -88,17 +86,13 @@ public class UserController implements UserApi {
     }
     
     @Override
-    @PostMapping("/batch_ids")
-    @Operation(summary = "ID批量查询")
-    public Map<Long, UserInfoResp> findByIds(@RequestBody Set<Long> ids) {
+    public Map<Long, UserInfoResp> findByIds(Set<Long> ids) {
         final List<User> users = this.userService.visibleUsersByIds(ids);
         return MapHelper.toHashMap(users, Entity::getId, UserController::toUserInfo);
     }
 
     @Override
-    @GetMapping("/{id}")
-    @Operation(summary = "用户信息查询")
-    public UserInfoResp findById(@PathVariable("id") Long id) {
+    public UserInfoResp findById(Long id) {
         return toUserInfo(userService.requireVisibleUser(id));
     }
 

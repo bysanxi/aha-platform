@@ -13,7 +13,7 @@ Aha Platform（`aha-platform`）是多租户 Java 后端及管理台，提供统
 ## 模块
 
 - `aha-platform-iam` 提供认证、租户管理和权限管理服务。
-- [`aha-platform-iam-common`](aha-platform-iam-common/README.md) 定义用户查询、账户和 OAuth 客户端管理的 Java 业务接口及数据类型。
+- [`aha-platform-iam-common`](aha-platform-iam-common/README.md) 定义用户查询、账户、OAuth 客户端和设备会话的共享 HTTP 契约及数据类型。见[内部服务 API 与 Feign 接口开发规范](rules/general/aha-platform-internal-api.md)。
 - `aha-platform-gateway` 提供统一入口，将 `/iam/**` 请求转发到 IAM。
 - `aha-platform-framework` 提供公共核心、Web、MyBatis-Plus、Redis、安全和 Feign 组件。
 - `aha-platform-feign` 聚合 Feign 客户端，目前包含 `aha-platform-iam-api`。
@@ -28,6 +28,7 @@ Aha Platform（`aha-platform`）是多租户 Java 后端及管理台，提供统
 - [IAM 接口与使用说明](aha-platform-iam/README.md)
 - [本地启动](docs/deployment/local-setup.md)
 - [前端启动与构建](frontend/README.md)
+- [管理台设计](docs/design/admin-console.md) · [前端开发规范](rules/frontend/admin-console.md) · [四批交付与验收](docs/design/admin-console-acceptance.md)
 - [部署配置](docs/deployment/configuration.md)
 
 ## 项目来源与许可

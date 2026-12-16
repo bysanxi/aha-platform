@@ -1,1 +1,4 @@
-export { default } from '@vben/prettier-config';
+export default {
+  singleQuote: true,
+  htmlWhitespaceSensitivity: 'ignore',
+};

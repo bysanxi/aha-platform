@@ -38,8 +38,9 @@ public class RoleResServiceImpl extends SuperServiceImpl<RoleResMapper, RoleRes>
         if (roleMapper.selectById(req.getRoleId()) == null) {
             throw CheckedException.notFound("角色不存在");
         }
-        if (CollUtil.isNotEmpty(req.getResIdList())
-                && !userMapper.selectResByUserId(context.userId()).containsAll(req.getResIdList())) {
+        var allowed = userMapper.selectResByUserId(context.userId());
+        var existing = baseMapper.selectList(RoleRes::getRoleId, req.getRoleId()).stream().map(RoleRes::getResId).toList();
+        if (req.getResIdList() == null || !allowed.containsAll(existing) || !allowed.containsAll(req.getResIdList())) {
             throw CheckedException.badRequest("只能分配自己已获授权的资源");
         }
         // 删除角色和资源的关联

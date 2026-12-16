@@ -25,6 +25,7 @@ public class RouteRule {
     private Instant createTime;
     private Integer order;
     private Boolean dynamic;
+    private Boolean registered;
     
     @Data
     @Builder

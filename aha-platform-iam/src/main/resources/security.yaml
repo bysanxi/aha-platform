@@ -8,10 +8,12 @@ sa-token:
   timeout: 86400
   # token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结
   active-timeout: -1
-  # 是否允许同一账号多地同时登录 （为 true 时允许一起登录, 为 false 时新登录挤掉旧登录）
+  # IAM 保持并发登录开启。关闭会拒绝签发，调整数量请使用 max-login-count。
   is-concurrent: true
-  # 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token, 为 false 时每次登录新建一个 token）
-  is-share: true
+  # IAM 用户登录总额度。-1 不限，正整数限制有效登录数，OAuth 客户端凭据不计入。
+  max-login-count: -1
+  # 每次登录独立签发，由 IAM 校验同端证明并原子替换。
+  is-share: false
   # token 风格（默认可取值：uuid、simple-uuid、random-32、random-64、random-128、tik）
   token-style: uuid
   # 是否输出操作日志
