@@ -18,7 +18,10 @@ const item = {
   request: 'private-field',
 };
 const page = { records: [item], total: 25 };
-afterEach(() => vi.resetAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
 describe('审计查询', () => {
   it('两项菜单按各自权限展示', () => {
     const nodes = ['login', 'opt'].map((kind) => ({
@@ -90,7 +93,46 @@ describe('审计查询', () => {
     expect(wrapper.get('dialog').text()).toContain(record.location);
     wrapper.unmount();
   });
-  it('操作日志保留 false 筛选，翻页沿用已提交条件，详情只读', async () => {
+  it('登录日志展开后可组合查询账号和登录人', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    api.mockResolvedValue(page);
+    const view = mount(Audit, { props: { kind: 'login' } });
+    await flushPromises();
+    expect(view.get('.audit-filters').text()).not.toMatch(/查询|重置/);
+    const toggle = view.get('button[aria-expanded][aria-label="搜索"]');
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    await toggle.trigger('click');
+    await view.get('input[aria-label="账号"]').setValue('alice');
+    const nickname = view.get('input[aria-label="登录人"]');
+    await nickname.setValue('Alice');
+    await vi.advanceTimersByTimeAsync(299);
+    expect(api).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+    await flushPromises();
+    expect(api.mock.lastCall?.[0]).toBe(
+      '/login_logs?current=1&size=10&principal=alice&nickname=Alice',
+    );
+    await view.get('[aria-label="下一页"]').trigger('click');
+    await flushPromises();
+    const platform = view.get('[aria-label="操作平台"]');
+    await platform.trigger('click');
+    await platform.trigger('keydown', { key: 'End' });
+    await platform.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(api.mock.lastCall?.[0]).toBe(
+      '/login_logs?current=1&size=10&platform=Java&principal=alice&nickname=Alice',
+    );
+    await view.get('button[aria-label="清除搜索"]').trigger('click');
+    await flushPromises();
+    expect(api.mock.lastCall?.[0]).toBe('/login_logs?current=1&size=10&platform=Java');
+    await platform.trigger('click');
+    await platform.trigger('keydown', { key: 'Home' });
+    await platform.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(api.mock.lastCall?.[0]).toBe('/login_logs?current=1&size=10');
+    view.unmount();
+  });
+  it('操作日志选择后立即查询，翻页沿用条件，详情只读', async () => {
     api.mockResolvedValue(page);
     const wrapper = mount(Audit, { props: { kind: 'opt' } });
     await flushPromises();
@@ -103,16 +145,31 @@ describe('审计查询', () => {
       '异常',
       '详情',
     ]);
-    const status = wrapper.get('[aria-label="操作状态"]');
-    await status.trigger('click');
-    await status.trigger('keydown', { key: 'End' });
-    await status.trigger('keydown', { key: 'Enter' });
-    await wrapper.get('form').trigger('submit');
+    expect(wrapper.get('.audit-filters').text()).not.toMatch(/查询|重置/);
+    async function choose(label: string, key: 'Home' | 'End') {
+      const select = wrapper.get(`[aria-label="${label}"]`);
+      await select.trigger('click');
+      await select.trigger('keydown', { key });
+      await select.trigger('keydown', { key: 'Enter' });
+      await flushPromises();
+    }
+    await choose('操作状态', 'End');
     await flushPromises();
     expect(api.mock.lastCall?.[0]).toBe('/opt-logs?current=1&size=10&status=false');
     await wrapper.get('[aria-label="下一页"]').trigger('click');
     await flushPromises();
     expect(api.mock.lastCall?.[0]).toContain('current=2&size=10&status=false');
+    await choose('请求方法', 'End');
+    expect(api.mock.lastCall?.[0]).toBe(
+      '/opt-logs?current=1&size=10&httpMethod=PATCH&status=false',
+    );
+    await choose('操作平台', 'End');
+    expect(api.mock.lastCall?.[0]).toBe(
+      '/opt-logs?current=1&size=10&platform=Java&httpMethod=PATCH&status=false',
+    );
+    await choose('请求方法', 'Home');
+    await choose('操作平台', 'Home');
+    expect(api.mock.lastCall?.[0]).toBe('/opt-logs?current=1&size=10&status=false');
     const size = wrapper.get('[aria-label="每页条数"]');
     await size.trigger('click');
     expect(document.querySelector('[role=option][aria-selected=true]')?.textContent).toBe('10');
@@ -137,7 +194,10 @@ describe('审计查询', () => {
       )
       .mockResolvedValue(page);
     const wrapper = mount(Audit, { props: { kind: 'opt' } });
-    await wrapper.get('form').trigger('submit');
+    const method = wrapper.get('[aria-label="请求方法"]');
+    await method.trigger('click');
+    await method.trigger('keydown', { key: 'End' });
+    await method.trigger('keydown', { key: 'Enter' });
     await flushPromises();
     resolve({ records: [], total: 0 });
     await flushPromises();

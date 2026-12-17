@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends { id: Id; name: string; code: string; status: boolean }">
 import SelectMenu from './SelectMenu.vue';
+import ListSearch from './ListSearch.vue';
 import { numericOptions } from './selectOptions';
 import { t } from '../i18n';
 import type { Id } from '../api/users';
@@ -7,7 +8,7 @@ import type { Id } from '../api/users';
 import Pagination from './Pagination.vue';
 import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue';
 
-import { Plus, RefreshCw, Search } from 'lucide-vue-next';
+import { Plus, RefreshCw } from 'lucide-vue-next';
 
 import { errorText } from '../api/http';
 
@@ -136,29 +137,22 @@ onUnmounted(() => controller?.abort());
         ]"
       />
       <form class="filters" @submit.prevent="refresh()">
-        <div class="search">
-          <SelectMenu
-            v-if="filter === 'type'"
-            v-model="field"
-            :aria-label="t('common.searchField')"
-            @change="
-              keyword = '';
-              refresh();
-            "
-            :options="[
-              { value: 'name', label: t('common.name') },
-              { value: 'code', label: t('common.code') },
-            ]"
-          />
-          <input
-            v-model="keyword"
-            type="search"
-            :aria-label="searchLabel"
-            :placeholder="searchLabel"
-            @search="!keyword && refresh()"
-          />
-          <button class="icon" :aria-label="t('common.search')"><Search /></button>
-        </div>
+        <ListSearch v-model="keyword" :label="searchLabel" :delay="300" @search="refresh()">
+          <template v-if="tenant" #prefix>
+            <SelectMenu
+              v-model="field"
+              :aria-label="t('common.searchField')"
+              @change="
+                keyword = '';
+                refresh();
+              "
+              :options="[
+                { value: 'name', label: t('common.name') },
+                { value: 'code', label: t('common.code') },
+              ]"
+            />
+          </template>
+        </ListSearch>
         <div class="toolbar-actions">
           <button
             type="button"

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import SelectMenu from './SelectMenu.vue';
 import { t } from '../i18n';
+import ListSearch from './ListSearch.vue';
 import type { Id, Page, User } from '../api/users';
 
 import Pagination from './Pagination.vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-import { Plus, RefreshCw, Search } from 'lucide-vue-next';
+import { Plus, RefreshCw } from 'lucide-vue-next';
 
 import { errorText } from '../api/http';
 import { flatten, users } from '../api/users';
@@ -120,29 +121,28 @@ onUnmounted(() => controller?.abort());
         ]"
       />
       <form class="filters" @submit.prevent="refresh()">
-        <div class="search">
-          <SelectMenu
-            v-model="field"
-            :aria-label="t('common.searchField')"
-            @change="refresh()"
-            :options="
-              [
-                { value: 'username', label: t('systemAdmin.colUsername') },
-                { value: 'nickname', label: t('systemAdmin.colNickName') },
-                { value: 'mobile', label: t('login.phone') },
-                { value: 'email', label: t('systemAdmin.colEmail') },
-              ] as const
-            "
-          />
-          <input
-            v-model="keyword"
-            type="search"
-            :placeholder="t('systemAdmin.userSearchAria')"
-            :aria-label="t('systemAdmin.userSearchAria')"
-            @search="!keyword && refresh()"
-          />
-          <button class="icon" :aria-label="t('common.search')"><Search /></button>
-        </div>
+        <ListSearch
+          v-model="keyword"
+          :label="t('systemAdmin.userSearchAria')"
+          :delay="300"
+          @search="refresh()"
+        >
+          <template #prefix>
+            <SelectMenu
+              v-model="field"
+              :aria-label="t('common.searchField')"
+              @change="refresh()"
+              :options="
+                [
+                  { value: 'username', label: t('systemAdmin.colUsername') },
+                  { value: 'nickname', label: t('systemAdmin.colNickName') },
+                  { value: 'mobile', label: t('login.phone') },
+                  { value: 'email', label: t('systemAdmin.colEmail') },
+                ] as const
+              "
+            />
+          </template>
+        </ListSearch>
         <div class="toolbar-actions">
           <button
             type="button"

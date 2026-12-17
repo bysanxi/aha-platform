@@ -46,7 +46,8 @@ CREATE TABLE `c_opt_log` (
   `token` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '请求令牌',
   `create_by` bigint DEFAULT '0' COMMENT '创建人id',
   `create_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '操作人',
-  PRIMARY KEY (`id`) USING BTREE
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_opt_log_tenant_start_id` (`tenant_id`, `start_time`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='系统日志';
 
 CREATE TABLE `sys_data_permission_ref` (

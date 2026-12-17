@@ -110,7 +110,8 @@
     "detailTitle": "{page} details",
     "saved": "{action} completed",
     "uncertain": "The result is unconfirmed. Close this dialog and refresh to verify before trying again.",
-    "searchField": "Search field"
+    "searchField": "Search field",
+    "clearSearch": "Clear search"
   },
   "nav": {
     "console": "Admin console",

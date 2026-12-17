@@ -4,11 +4,12 @@ import { textOptions } from './selectOptions';
 import { t } from '../i18n';
 import type { AuditKind, AuditRow } from '../api/audit';
 import { computed, onMounted, onUnmounted, reactive, ref, shallowRef } from 'vue';
-import { RefreshCw, Search } from 'lucide-vue-next';
+import { RefreshCw } from 'lucide-vue-next';
 import { auditPage, displayTime } from '../api/audit';
 import { errorText } from '../api/http';
 import Editor from './Editor.vue';
 import Pagination from './Pagination.vue';
+import ListSearch from './ListSearch.vue';
 
 const props = defineProps<{ kind: AuditKind }>();
 const login = props.kind === 'login';
@@ -99,8 +100,7 @@ async function refresh(page: number) {
     if (!signal.aborted) loading.value = false;
   }
 }
-function search(reset = false) {
-  if (reset) Object.assign(filter, empty);
+function search() {
   applied.value = { ...filter };
   void refresh(1);
 }
@@ -110,27 +110,23 @@ onUnmounted(() => controller?.abort());
 <template>
   <h1>{{ title }}</h1>
   <section class="grid min-w-0 grid-cols-1 gap-3">
-    <form class="audit-filters" @submit.prevent="search()">
-      <div v-if="login" class="audit-inputs">
-        <input
-          v-model="filter.principal"
-          class="w-32 grow"
-          type="search"
-          :aria-label="t('systemAdmin.colUsername')"
-          :placeholder="t('systemAdmin.colUsername')"
-        />
-        <input
-          v-model="filter.nickname"
-          class="w-32 grow"
-          type="search"
-          :aria-label="t('audit.loginName')"
-          :placeholder="t('audit.loginName')"
-        />
-      </div>
+    <div class="audit-filters">
+      <ListSearch
+        v-if="login"
+        v-model="filter.principal"
+        v-model:secondary="filter.nickname"
+        :label="t('common.search')"
+        :placeholder="t('systemAdmin.colUsername')"
+        :secondary-label="t('audit.loginName')"
+        :keep-open="!!(applied.principal.trim() || applied.nickname.trim())"
+        :delay="300"
+        @search="search"
+      />
       <template v-else>
         <SelectMenu
           v-model="filter.httpMethod"
           :aria-label="t('gateway.method')"
+          @change="search"
           :options="[
             { value: '', label: t('gateway.allMethods') },
             ...textOptions(['GET', 'POST', 'PUT', 'DELETE', 'PATCH']),
@@ -139,6 +135,7 @@ onUnmounted(() => controller?.abort());
         <SelectMenu
           v-model="filter.status"
           :aria-label="t('audit.status')"
+          @change="search"
           :options="[
             { value: '', label: t('audit.allStatuses') },
             { value: 'true', label: t('audit.success') },
@@ -149,6 +146,7 @@ onUnmounted(() => controller?.abort());
       <SelectMenu
         v-model="filter.platform"
         :aria-label="t('audit.platformFilter')"
+        @change="search"
         :options="[
           { value: '', label: t('audit.allPlatforms') },
           ...textOptions(['Windows', 'Mac', 'Linux', 'Android', 'iPhone', 'Java']),
@@ -164,13 +162,8 @@ onUnmounted(() => controller?.abort());
         >
           <RefreshCw :class="{ 'animate-spin': loading }" />
         </button>
-        <button type="submit" class="primary">
-          <Search />
-          {{ t('systemAdmin.search') }}
-        </button>
-        <button type="button" @click="search(true)">{{ t('common.reset') }}</button>
       </div>
-    </form>
+    </div>
     <div class="surface user-list" :aria-busy="loading">
       <div v-if="error" role="alert" class="p-6 text-center">
         {{ error }}

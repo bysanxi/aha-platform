@@ -110,7 +110,8 @@
     "detailTitle": "{page}详情",
     "saved": "{action}成功",
     "uncertain": "提交结果未确认，请关闭后刷新核实，避免重复操作。",
-    "searchField": "搜索字段"
+    "searchField": "搜索字段",
+    "clearSearch": "清除搜索"
   },
   "nav": {
     "console": "管理台",

@@ -10,6 +10,7 @@ import { computed, onMounted, ref } from 'vue';
 import { ApiError, errorText } from '../api/http';
 import { grantIds, iam, kinds, scopes, treeRows } from '../api/iam';
 import Editor from './Editor.vue';
+import ListSearch from './ListSearch.vue';
 
 const props = defineProps<{
   action: 'add' | 'edit' | 'grants' | 'members' | 'remove';
@@ -161,12 +162,10 @@ async function submit() {
         <p v-if="mode === 'grants'" class="muted">
           {{ t('roles.grantHint') }}
         </p>
-        <div class="flex items-center gap-3">
-          <input
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <ListSearch
             v-model="search"
-            class="flex-1"
-            type="search"
-            :placeholder="
+            :label="
               mode === 'members'
                 ? t('roles.searchMember')
                 : mode === 'grants'
